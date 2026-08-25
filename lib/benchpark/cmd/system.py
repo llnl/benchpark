@@ -13,7 +13,6 @@ import sys
 from pprint import pprint
 
 import yaml
-from deepdiff import DeepDiff
 
 import benchpark.spec
 import benchpark.system
