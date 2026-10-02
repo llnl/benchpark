@@ -64,8 +64,8 @@ fi
 git config user.name "${GITLAB_USER_NAME:-benchpark-ci}"
 git config user.email "${GITLAB_USER_EMAIL:-benchpark-ci@llnl.gov}"
 
-git add "${copied_hosts[@]}"
-git commit -m "Update nightly performance metadata from ${CI_PIPELINE_ID:-unknown}"
+git add "${copied_hosts[@]}" test_status_table_*.png
+git commit -m "Update nightly performance metadata and status table from ${CI_PIPELINE_IID:-unknown}"
 GIT_SSH_COMMAND="${git_ssh_command}" GIT_TERMINAL_PROMPT=0 \
     git push origin HEAD
 printf 'BENCHPARK_PERF_METADATA_PUSHED=1\n' > "${publish_state_file}"
