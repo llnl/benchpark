@@ -65,6 +65,24 @@ include:
           - remhos
           - sparta-snl
         VARIANT: [+rocm]
+      # Kripke with transparent huge pages
+      - HOST: tuolumne
+        ARCHCONFIG: llnl-elcapitan
+        SCHEDULER_PARAMETERS: $ELCAP_PARAMS --setattr=gpumode=${GPUMODE} --conf=resource.rediscover=true
+          --setattr=thp=always
+        BENCHMARK: [kripke]
+        VARIANT: [+rocm]
+        SYSTEM_ARGS: [+thp]
+        GPUMODE: SPX
+      # Kripke with explicit huge pages
+      - HOST: tuolumne
+        ARCHCONFIG: llnl-elcapitan
+        SCHEDULER_PARAMETERS: $ELCAP_PARAMS --setattr=gpumode=${GPUMODE} --conf=resource.rediscover=true
+          --setattr=hugepages=512GB
+        BENCHMARK: [kripke]
+        VARIANT: [+rocm]
+        SYSTEM_ARGS: [+hugetlbfs]
+        GPUMODE: SPX
       # Exercise the RCCL net plugin with ROCm 7.2.1
       - HOST: tuolumne
         ARCHCONFIG: llnl-elcapitan
