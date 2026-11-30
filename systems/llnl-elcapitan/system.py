@@ -218,6 +218,20 @@ class LlnlElcapitan(System):
         description="Use Spindle for improving the library-loading performance of dynamically linked HPC applications.",
     )
 
+    variant(
+        "thp",
+        default=False,
+        values=(True, False),
+        description="Request transparent huge pages and enable HSA XNACK at runtime",
+    )
+
+    variant(
+        "hugetlbfs",
+        default=False,
+        values=(True, False),
+        description="Reserve 512GB of huge pages per node and enable libhugetlbfs at runtime",
+    )
+
     def __init__(self, spec):
         super().__init__(spec)
         self.programming_models = [ROCmSystem(), OpenMPCPUOnlySystem()]
@@ -941,6 +955,11 @@ class LlnlElcapitan(System):
             )
 
         extra_batch_opts = []
+
+        if self.spec.satisfies("+thp"):
+            opts["thp"] = "always"
+        if self.spec.satisfies("+hugetlbfs"):
+            opts["hugepages"] = "512GB"
 
         if not self.spec.variants["spindle"][0]:
             extra_batch_opts.append("-o spindle.level=off")

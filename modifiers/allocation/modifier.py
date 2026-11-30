@@ -36,6 +36,8 @@ class AllocOpt(Enum):
     QUEUE = 203
     BANK = 204
     MAX_NODES = 205
+    THP = 206
+    HUGEPAGES = 207
 
     # Exec customization for inserting arbitrary options and commands,
     # inserted verbatim
@@ -55,6 +57,8 @@ class AllocOpt(Enum):
             AllocOpt.POST_EXEC_CMDS,
             AllocOpt.PRE_EXEC_CMDS,
             AllocOpt.BANK,
+            AllocOpt.THP,
+            AllocOpt.HUGEPAGES,
         ]:
             return str(input)
         else:
@@ -427,6 +431,19 @@ class Allocation(BasicModifier):
             cmd_opts.extend(v.extra_cmd_opts.strip().split("\n"))
 
         pre_exec_cmds = [Allocation._cleanup_experiment_dir_cmd()]
+        if v.thp or v.hugepages:
+            if v.scheduler not in ("flux", "slurm"):
+                raise ValueError("Huge-page requests require Flux or Slurm")
+            if v.thp and v.thp not in ("always", "madvise", "never"):
+                raise ValueError("thp must be always, madvise, or never")
+            option_prefix = "--setattr=" if v.scheduler == "flux" else "--"
+            if v.thp:
+                batch_opts.append(f"{option_prefix}thp={v.thp}")
+            if v.hugepages:
+                batch_opts.append(f"{option_prefix}hugepages={v.hugepages}")
+                pre_exec_cmds.append("export HUGETLB_MORECORE=yes")
+            if v.thp in ("always", "madvise") or v.hugepages:
+                pre_exec_cmds.append("export HSA_XNACK=1")
         if v.pre_exec_cmds:
             pre_exec_cmds.append(v.pre_exec_cmds)
         v.pre_exec = "\n".join(pre_exec_cmds)

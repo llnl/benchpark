@@ -69,6 +69,11 @@ class Kripke(CMakePackage, CudaPackage, ROCmPackage):
     variant("openmp", default=False, description="Build with OpenMP enabled.")
     variant("caliper", default=False, description="Build with Caliper support enabled.")
     variant("gpu-aware-mpi", default=False, description="Enable GPU-aware MPI")
+    variant(
+        "hugetlbfs",
+        default=False,
+        description="Link the executable with the system libhugetlbfs library",
+    )
 
     depends_on("cxx", type="build")  # generated
 
@@ -252,6 +257,9 @@ class Kripke(CMakePackage, CudaPackage, ROCmPackage):
                     "-DCMAKE_CUDA_FLAGS=--extended-lambda -I=%s"
                     % (self.spec["mpi"].prefix.include)
                 )
+
+        if "+hugetlbfs" in spec:
+            args.append(self.define("CMAKE_EXE_LINKER_FLAGS", "-lhugetlbfs"))
 
         return args
 
