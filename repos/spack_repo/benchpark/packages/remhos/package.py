@@ -85,9 +85,9 @@ class Remhos(MakefilePackage, CudaPackage, ROCmPackage):
         targets.append("TEST_MK=%s" % spec["mfem"].package.test_mk)
         if spec.satisfies("+caliper"):
             caliper_spec = spec["caliper"]
-            options.append(f"CALIPER_DIR={caliper_spec.prefix}")
+            targets.append(f"CALIPER_DIR={caliper_spec.prefix}")
             if caliper_spec.satisfies("+adiak"):
-                options.append(f"ADIAK_DIR={caliper_spec["adiak"].prefix}")
+                targets.append(f"ADIAK_DIR={caliper_spec['adiak'].prefix}")
         return targets
 
     # See lib/spack/spack/build_systems/makefile.py
