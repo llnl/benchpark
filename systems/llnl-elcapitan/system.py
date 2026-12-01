@@ -515,6 +515,11 @@ class LlnlElcapitan(System):
 
         selections["packages"] |= self.mpi_config()["packages"]
 
+        # Spack applies defaults under "all" only to packages that support them.
+        selections["packages"]["all"]["require"].append(
+            "+hugetlbfs" if self.spec.satisfies("+hugetlbfs") else "~hugetlbfs"
+        )
+
         if self.spec.satisfies("compiler=cce"):
             selections["packages"] |= {
                 "cray-libsci": {

@@ -323,16 +323,9 @@ class Kripke(
             if self.spec.variants["direct-device-plane"][0]
             else "~direct-device-plane"
         )
-        system_spec = getattr(self, "system_spec", None)
-        hugetlbfs = (
-            "+hugetlbfs"
-            if system_spec is not None and system_spec.satisfies("+hugetlbfs")
-            else "~hugetlbfs"
-        )
         self.add_package_spec(
             self.name,
             [
-                f"kripke{self.determine_version()} {gam} {chai} {direct_device_plane} "
-                f"{hugetlbfs} +mpi"
+                f"kripke{self.determine_version()} {gam} {chai} {direct_device_plane} +mpi"
             ],
         )
