@@ -2,7 +2,7 @@
 name="benchpark"
 description="An open collaborative repository for cross site benchmarking environments"
 readme = "README.rst"
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 dynamic = ["version"]
 
 [tool.setuptools]
@@ -12,7 +12,7 @@ packages = [
 
 [tool.ruff]
 line-length = 88
-target-version = "py38"
+target-version = "py311"
 builtins = ["IPython"]
 force-exclude = true
 extend-exclude = [
