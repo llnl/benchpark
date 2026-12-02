@@ -38,6 +38,7 @@ class AllocOpt(Enum):
     MAX_NODES = 205
     THP = 206
     HUGEPAGES = 207
+    USE_HUGEPAGES = 208
 
     # Exec customization for inserting arbitrary options and commands,
     # inserted verbatim
@@ -267,7 +268,7 @@ class Allocation(BasicModifier):
         # Definitions
         for var, val in v.defined():
             # print(f"<--- Define {str(var)} = {str(val)}")
-            if not val:
+            if val is None:
                 val = ""
             app.define_variable(var, str(val))
 
@@ -441,9 +442,8 @@ class Allocation(BasicModifier):
                 batch_opts.append(f"{option_prefix}thp={v.thp}")
             if v.hugepages:
                 batch_opts.append(f"{option_prefix}hugepages={v.hugepages}")
-                pre_exec_cmds.append("export HUGETLB_MORECORE=yes")
-            if v.thp in ("always", "madvise") or v.hugepages:
-                pre_exec_cmds.append("export HSA_XNACK=1")
+                if v.use_hugepages:
+                    pre_exec_cmds.append("export HUGETLB_MORECORE=yes")
         if v.pre_exec_cmds:
             pre_exec_cmds.append(v.pre_exec_cmds)
         v.pre_exec = "\n".join(pre_exec_cmds)

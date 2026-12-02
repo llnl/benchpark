@@ -222,14 +222,14 @@ class LlnlElcapitan(System):
         "thp",
         default=False,
         values=(True, False),
-        description="Request transparent huge pages and enable HSA XNACK at runtime",
+        description="Request transparent huge pages for the allocation",
     )
 
     variant(
         "hugetlbfs",
         default=False,
         values=(True, False),
-        description="Reserve 512GB of huge pages per node and enable libhugetlbfs at runtime",
+        description="Reserve 512GB of huge pages per node for the allocation",
     )
 
     def __init__(self, spec):
@@ -514,11 +514,6 @@ class LlnlElcapitan(System):
         selections["packages"] |= self.rocm_config()["packages"]
 
         selections["packages"] |= self.mpi_config()["packages"]
-
-        # Spack applies defaults under "all" only to packages that support them.
-        selections["packages"]["all"]["require"].append(
-            "+hugetlbfs" if self.spec.satisfies("+hugetlbfs") else "~hugetlbfs"
-        )
 
         if self.spec.satisfies("compiler=cce"):
             selections["packages"] |= {
@@ -949,6 +944,13 @@ class LlnlElcapitan(System):
             )
             cfgs.append(compiler_section_for("cce", [cce_entry]))
         return merge_dicts(*cfgs)
+
+    def experiment_environment(self, experiment_spec):
+        if experiment_spec.satisfies("+hugepages") and (
+            self.spec.satisfies("+thp") or self.spec.satisfies("+hugetlbfs")
+        ):
+            return {"HSA_XNACK": 1}
+        return {}
 
     def system_specific_variables(self):
         opts = super().system_specific_variables()
