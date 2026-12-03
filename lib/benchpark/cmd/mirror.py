@@ -5,6 +5,7 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import json
 import os
 import os.path
 import pathlib
@@ -206,10 +207,34 @@ export SPACK_DISABLE_LOCAL_CONFIG=1
     )
     out, err = run_command(f"spack -e {env_dir} python {repo_copy_script}")
 
-    # Save JSON output to mirror directory for redirect-git-urls.py to consume
-    commit_info_file = os.path.join(dest, "git-commit-info.json")
+    # Write git-commit-info.json into this workspace directory
+    workspace_dest_path = os.path.join(dest, ramble_workspace_relative)
+    commit_info_file = os.path.join(workspace_dest_path, "git-commit-info.json")
+
+    # Parse data from this workspace
+    commit_data = json.loads(out) if out.strip() else {}
+
+    # Write commit info for this workspace
     with open(commit_info_file, "w") as f:
-        f.write(out)
+        json.dump(commit_data, f, indent=2)
+
+    # Track workspace in workspace-list.json for first-time.sh processing
+    workspace_list_file = os.path.join(dest, "workspace-list.json")
+    workspace_list = []
+    if os.path.exists(workspace_list_file):
+        with open(workspace_list_file, "r") as f:
+            try:
+                workspace_list = json.load(f)
+            except json.JSONDecodeError:
+                workspace_list = []
+
+    # Add this workspace if not already tracked
+    if ramble_workspace_relative not in workspace_list:
+        workspace_list.append(ramble_workspace_relative)
+
+    # Write updated workspace list
+    with open(workspace_list_file, "w") as f:
+        json.dump(workspace_list, f, indent=2)
 
     git_redirect_script = os.path.join(
         paths.benchpark_root, "lib", "scripts", "redirect-git-urls.py"
@@ -220,7 +245,6 @@ export SPACK_DISABLE_LOCAL_CONFIG=1
     delete_configs_in(os.path.join(ramble_dest, "etc", "ramble"))
 
     first_time_dest = os.path.join(dest, "first-time.sh")
-    benchpark_workspace_relative = pathlib.Path(ramble_workspace_relative).parts[0]
     if not os.path.exists(first_time_dest):
         with open(first_time_dest, "w", encoding="utf-8") as f:
             f.write(f"""\
@@ -237,7 +261,18 @@ spack repo add --scope=spack $this_script_dir/spack-packages/repos/spack_repo/bu
 spack repo add --scope=spack $this_script_dir/repos/spack_repo/benchpark/
 spack config --scope=spack add "config:misc_cache:$this_script_dir/spack-misc-cache"
 spack bootstrap add --scope=spack --trust local-sources "$this_script_dir/spack-bootstrap-mirror/metadata/sources/"
-spack python $this_script_dir/redirect-git-urls.py $this_script_dir/{benchpark_workspace_relative} git-commit-info.json
+
+# Process each ramble workspace to add commit requirements to packages.yaml
+if [ -f "$this_script_dir/workspace-list.json" ]; then
+    for workspace in $(python3 -c "import json; print('\\n'.join(json.load(open('$this_script_dir/workspace-list.json'))))"); do
+        workspace_path="$this_script_dir/$workspace"
+        commit_info="$workspace_path/git-commit-info.json"
+        if [ -f "$commit_info" ]; then
+            echo "Processing workspace: $workspace"
+            spack python $this_script_dir/redirect-git-urls.py "$workspace_path/configs" "$commit_info"
+        fi
+    done
+fi
 
 # We deleted the repo config because it may have absolute paths;
 # it is reinstantiated here

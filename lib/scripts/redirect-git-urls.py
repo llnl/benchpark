@@ -27,7 +27,10 @@ def main(benchpark_wkp_dir, commit_info_file=None):
     # Load commit requirements if provided
     requirements = {}
     if commit_info_file:
-        commit_info_path = base_dir / commit_info_file
+        # Handle both relative (to script dir) and absolute paths
+        commit_info_path = Path(commit_info_file)
+        if not commit_info_path.is_absolute():
+            commit_info_path = base_dir / commit_info_file
         if commit_info_path.exists():
             with open(commit_info_path, "r") as f:
                 requirements = json.load(f)
