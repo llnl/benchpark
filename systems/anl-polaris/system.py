@@ -19,7 +19,6 @@ from benchpark.system import (
 
 
 class AnlPolaris(System):
-
     maintainers("homerdin")
 
     id_to_resources = {
@@ -43,7 +42,7 @@ class AnlPolaris(System):
 
     variant(
         "filesystems",
-        default="none",
+        default="home",
         values=(
             "home",
             "eagle",
@@ -81,7 +80,6 @@ class AnlPolaris(System):
         multi=False,
         description="Submit a job to a specific named bank",
     )
-
 
     def __init__(self, spec):
         super().__init__(spec)
@@ -121,7 +119,7 @@ class AnlPolaris(System):
                                         }
                                     },
                                     "gtl_lib_path": f"/opt/cray/pe/mpich/{self.mpi_version}/gtl/lib",
-                                    "ldflags": f"-L/opt/cray/pe/mpich/{self.mpi_version}/ofi/gnu/{self.short_gcc_version}/lib -lmpi -L/opt/cray/pe/mpich/{self.mpi_version}/gtl/lib -Wl,-rpath=/opt/cray/pe/mpich/{self.mpi_version}/gtl/lib -lmpi_gtl_cuda",
+                                    "ldflags": f"-L/opt/cray/pe/mpich/{self.mpi_version}/ofi/gnu/{self.ofi_gcc_version}/lib -lmpi -L/opt/cray/pe/mpich/{self.mpi_version}/gtl/lib -Wl,-rpath=/opt/cray/pe/mpich/{self.mpi_version}/gtl/lib -lmpi_gtl_cuda",
                                     "gtl_libs": "libmpi_gtl_cuda",
                                 },
                             }
@@ -164,854 +162,373 @@ class AnlPolaris(System):
                     "buildable": False,
                 },
                 "attr": {
-                    "externals": [
-                        {
-                            "spec": "attr@2.4.47%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.4.47"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "attr@2.4.47%gcc", "prefix": "/usr"}],
+                    "version": ["2.4.47"],
+                    "buildable": False,
                 },
                 "bash": {
-                    "externals": [
-                        {
-                            "spec": "bash@4.4%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "4.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "bash@4.4%gcc", "prefix": "/"}],
+                    "version": ["4.4"],
+                    "buildable": False,
                 },
                 "binutils": {
-                    "externals": [
-                        {
-                            "spec": "binutils@2.43%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.43"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "binutils@2.43%gcc", "prefix": "/usr"}],
+                    "version": ["2.43"],
+                    "buildable": False,
                 },
                 "automake": {
-                    "externals": [
-                        {
-                            "spec": "automake@1.15.1%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.15.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "automake@1.15.1%gcc", "prefix": "/usr"}],
+                    "version": ["1.15.1"],
+                    "buildable": False,
                 },
                 "coreutils": {
-                    "externals": [
-                        {
-                            "spec": "coreutils@8.32%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "8.32"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "coreutils@8.32%gcc", "prefix": "/"}],
+                    "version": ["8.32"],
+                    "buildable": False,
                 },
                 "bison": {
-                    "externals": [
-                        {
-                            "spec": "bison@3.0.4%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "3.0.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "bison@3.0.4%gcc", "prefix": "/usr"}],
+                    "version": ["3.0.4"],
+                    "buildable": False,
                 },
                 "conmon": {
-                    "externals": [
-                        {
-                            "spec": "conmon@2.1.10%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.1.10"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "conmon@2.1.10%gcc", "prefix": "/usr"}],
+                    "version": ["2.1.10"],
+                    "buildable": False,
                 },
                 "cpio": {
-                    "externals": [
-                        {
-                            "spec": "cpio@2.13%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "2.13"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "cpio@2.13%gcc", "prefix": "/"}],
+                    "version": ["2.13"],
+                    "buildable": False,
                 },
                 "findutils": {
-                    "externals": [
-                        {
-                            "spec": "findutils@4.8.0%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "4.8.0"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "findutils@4.8.0%gcc", "prefix": "/"}],
+                    "version": ["4.8.0"],
+                    "buildable": False,
                 },
                 "diffutils": {
-                    "externals": [
-                        {
-                            "spec": "diffutils@3.6%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "3.6"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "diffutils@3.6%gcc", "prefix": "/usr"}],
+                    "version": ["3.6"],
+                    "buildable": False,
                 },
                 "flex": {
-                    "externals": [
-                        {
-                            "spec": "flex@2.6.4%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.6.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "flex@2.6.4%gcc", "prefix": "/usr"}],
+                    "version": ["2.6.4"],
+                    "buildable": False,
                 },
                 "gawk": {
-                    "externals": [
-                        {
-                            "spec": "gawk@4.2.1%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "4.2.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "gawk@4.2.1%gcc", "prefix": "/"}],
+                    "version": ["4.2.1"],
+                    "buildable": False,
                 },
                 "git": {
                     "externals": [
                         {
                             "spec": "git@2.43.0%gcc",
-                            "prefix": "/usr/share/doc/packages/git"
+                            "prefix": "/usr/share/doc/packages/git",
                         }
                     ],
-                    "version": [
-                        "2.43.0"
-                    ],
-                    "buildable": False
+                    "version": ["2.43.0"],
+                    "buildable": False,
                 },
                 "gnupg": {
-                    "externals": [
-                        {
-                            "spec": "gnupg@2.4.4%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.4.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "gnupg@2.4.4%gcc", "prefix": "/usr"}],
+                    "version": ["2.4.4"],
+                    "buildable": False,
                 },
                 "glibc": {
-                    "externals": [
-                        {
-                            "spec": "glibc@2.38%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.38"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "glibc@2.38%gcc", "prefix": "/usr"}],
+                    "version": ["2.38"],
+                    "buildable": False,
                 },
                 "grep": {
-                    "externals": [
-                        {
-                            "spec": "grep@3.1%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "3.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "grep@3.1%gcc", "prefix": "/"}],
+                    "version": ["3.1"],
+                    "buildable": False,
                 },
                 "kbproto": {
-                    "externals": [
-                        {
-                            "spec": "kbproto@1.0.7%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.0.7"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "kbproto@1.0.7%gcc", "prefix": "/usr"}],
+                    "version": ["1.0.7"],
+                    "buildable": False,
                 },
                 "groff": {
-                    "externals": [
-                        {
-                            "spec": "groff@1.22.4%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.22.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "groff@1.22.4%gcc", "prefix": "/usr"}],
+                    "version": ["1.22.4"],
+                    "buildable": False,
                 },
                 "keyutils": {
-                    "externals": [
-                        {
-                            "spec": "keyutils@1.6.3%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.6.3"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "keyutils@1.6.3%gcc", "prefix": "/usr"}],
+                    "version": ["1.6.3"],
+                    "buildable": False,
                 },
                 "krb5": {
-                    "externals": [
-                        {
-                            "spec": "krb5@1.20.1%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.20.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "krb5@1.20.1%gcc", "prefix": "/usr"}],
+                    "version": ["1.20.1"],
+                    "buildable": False,
                 },
                 "libfabric": {
                     "externals": [
                         {
                             "spec": "libfabric@2.3.1%gcc",
-                            "prefix": "/opt/cray/libfabric/2.3.1"
+                            "prefix": "/opt/cray/libfabric/2.3.1",
                         }
                     ],
-                    "version": [
-                        "1.22.0"
-                    ],
-                    "buildable": False
+                    "version": ["1.22.0"],
+                    "buildable": False,
                 },
                 "libelf": {
-                    "externals": [
-                        {
-                            "spec": "libelf@0.185%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "0.185"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libelf@0.185%gcc", "prefix": "/usr"}],
+                    "version": ["0.185"],
+                    "buildable": False,
                 },
                 "libiberty": {
-                    "externals": [
-                        {
-                            "spec": "libiberty@2.43%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.43"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libiberty@2.43%gcc", "prefix": "/usr"}],
+                    "version": ["2.43"],
+                    "buildable": False,
                 },
                 "libffi": {
-                    "externals": [
-                        {
-                            "spec": "libffi@3.2.1%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "3.2.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libffi@3.2.1%gcc", "prefix": "/usr"}],
+                    "version": ["3.2.1"],
+                    "buildable": False,
                 },
                 "libpthread-stubs": {
                     "externals": [
-                        {
-                            "spec": "libpthread-stubs@0.4%gcc",
-                            "prefix": "/usr"
-                        }
+                        {"spec": "libpthread-stubs@0.4%gcc", "prefix": "/usr"}
                     ],
-                    "version": [
-                        "0.4"
-                    ],
-                    "buildable": False
+                    "version": ["0.4"],
+                    "buildable": False,
                 },
                 "libtool": {
-                    "externals": [
-                        {
-                            "spec": "libtool@2.4.6%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.4.6"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libtool@2.4.6%gcc", "prefix": "/usr"}],
+                    "version": ["2.4.6"],
+                    "buildable": False,
                 },
                 "libuuid": {
-                    "externals": [
-                        {
-                            "spec": "libuuid@2.39.3%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.39.3"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libuuid@2.39.3%gcc", "prefix": "/usr"}],
+                    "version": ["2.39.3"],
+                    "buildable": False,
                 },
                 "libverto": {
-                    "externals": [
-                        {
-                            "spec": "libverto@0.2.6%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "0.2.6"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libverto@0.2.6%gcc", "prefix": "/usr"}],
+                    "version": ["0.2.6"],
+                    "buildable": False,
                 },
                 "libxcrypt": {
-                    "externals": [
-                        {
-                            "spec": "libxcrypt@4.4.15%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "4.4.15"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libxcrypt@4.4.15%gcc", "prefix": "/usr"}],
+                    "version": ["4.4.15"],
+                    "buildable": False,
                 },
                 "libxcb": {
-                    "externals": [
-                        {
-                            "spec": "libxcb@1.13%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.13"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libxcb@1.13%gcc", "prefix": "/usr"}],
+                    "version": ["1.13"],
+                    "buildable": False,
                 },
                 "libx11": {
-                    "externals": [
-                        {
-                            "spec": "libx11@1.8.7%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.8.7"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libx11@1.8.7%gcc", "prefix": "/usr"}],
+                    "version": ["1.8.7"],
+                    "buildable": False,
                 },
                 "libyaml": {
-                    "externals": [
-                        {
-                            "spec": "libyaml@0.1.7%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "0.1.7"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libyaml@0.1.7%gcc", "prefix": "/usr"}],
+                    "version": ["0.1.7"],
+                    "buildable": False,
                 },
                 "lustre": {
-                    "externals": [
-                        {
-                            "spec": "lustre@2.15.6.1%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.15.6.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "lustre@2.15.6.1%gcc", "prefix": "/usr"}],
+                    "version": ["2.15.6.1"],
+                    "buildable": False,
                 },
                 "m4": {
-                    "externals": [
-                        {
-                            "spec": "m4@1.4.18%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.4.18"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "m4@1.4.18%gcc", "prefix": "/usr"}],
+                    "version": ["1.4.18"],
+                    "buildable": False,
                 },
                 "pciutils": {
-                    "externals": [
-                        {
-                            "spec": "pciutils@3.5.6%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "3.5.6"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "pciutils@3.5.6%gcc", "prefix": "/usr"}],
+                    "version": ["3.5.6"],
+                    "buildable": False,
                 },
                 "ncurses": {
-                    "externals": [
-                        {
-                            "spec": "ncurses@6.1%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "6.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "ncurses@6.1%gcc", "prefix": "/usr"}],
+                    "version": ["6.1"],
+                    "buildable": False,
                 },
                 "openssh": {
-                    "externals": [
-                        {
-                            "spec": "openssh@9.6%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "9.6"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "openssh@9.6%gcc", "prefix": "/usr"}],
+                    "version": ["9.6"],
+                    "buildable": False,
                 },
                 "pcre2": {
-                    "externals": [
-                        {
-                            "spec": "pcre2@10.42%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "10.42"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "pcre2@10.42%gcc", "prefix": "/usr"}],
+                    "version": ["10.42"],
+                    "buildable": False,
                 },
                 "net-snmp": {
-                    "externals": [
-                        {
-                            "spec": "net-snmp@5.9.4%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "5.9.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "net-snmp@5.9.4%gcc", "prefix": "/usr"}],
+                    "version": ["5.9.4"],
+                    "buildable": False,
                 },
                 "pinentry": {
-                    "externals": [
-                        {
-                            "spec": "pinentry@1.1.0%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.1.0"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "pinentry@1.1.0%gcc", "prefix": "/usr"}],
+                    "version": ["1.1.0"],
+                    "buildable": False,
                 },
                 "pmix": {
-                    "externals": [
-                        {
-                            "spec": "pmix@5.0.3%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "5.0.3"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "pmix@5.0.3%gcc", "prefix": "/usr"}],
+                    "version": ["5.0.3"],
+                    "buildable": False,
                 },
                 "pkg-config": {
-                    "externals": [
-                        {
-                            "spec": "pkg-config@0.29.2%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "0.29.2"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "pkg-config@0.29.2%gcc", "prefix": "/usr"}],
+                    "version": ["0.29.2"],
+                    "buildable": False,
                 },
                 "popt": {
-                    "externals": [
-                        {
-                            "spec": "popt@1.16%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.16"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "popt@1.16%gcc", "prefix": "/usr"}],
+                    "version": ["1.16"],
+                    "buildable": False,
                 },
                 "runc": {
-                    "externals": [
-                        {
-                            "spec": "runc@1.2.6%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.2.6"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "runc@1.2.6%gcc", "prefix": "/usr"}],
+                    "version": ["1.2.6"],
+                    "buildable": False,
                 },
                 "rpm": {
-                    "externals": [
-                        {
-                            "spec": "rpm@4.14.3%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "4.14.3"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "rpm@4.14.3%gcc", "prefix": "/usr"}],
+                    "version": ["4.14.3"],
+                    "buildable": False,
                 },
                 "rsync": {
-                    "externals": [
-                        {
-                            "spec": "rsync@3.2.7%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "3.2.7"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "rsync@3.2.7%gcc", "prefix": "/usr"}],
+                    "version": ["3.2.7"],
+                    "buildable": False,
                 },
                 "sed": {
-                    "externals": [
-                        {
-                            "spec": "sed@4.9%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "4.9"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "sed@4.9%gcc", "prefix": "/"}],
+                    "version": ["4.9"],
+                    "buildable": False,
                 },
                 "shared-mime-info": {
                     "externals": [
-                        {
-                            "spec": "shared-mime-info@2.4%gcc",
-                            "prefix": "/usr"
-                        }
+                        {"spec": "shared-mime-info@2.4%gcc", "prefix": "/usr"}
                     ],
-                    "version": [
-                        "2.4"
-                    ],
-                    "buildable": False
+                    "version": ["2.4"],
+                    "buildable": False,
                 },
                 "shadow": {
-                    "externals": [
-                        {
-                            "spec": "shadow@4.8.1%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "4.8.1"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "shadow@4.8.1%gcc", "prefix": "/usr"}],
+                    "version": ["4.8.1"],
+                    "buildable": False,
                 },
                 "tar": {
-                    "externals": [
-                        {
-                            "spec": "tar@1.34%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "1.34"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "tar@1.34%gcc", "prefix": "/"}],
+                    "version": ["1.34"],
+                    "buildable": False,
                 },
                 "tk": {
-                    "externals": [
-                        {
-                            "spec": "tk@8.6.12%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "8.6.12"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "tk@8.6.12%gcc", "prefix": "/usr"}],
+                    "version": ["8.6.12"],
+                    "buildable": False,
                 },
                 "systemd": {
-                    "externals": [
-                        {
-                            "spec": "systemd@254.24%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "254.24"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "systemd@254.24%gcc", "prefix": "/usr"}],
+                    "version": ["254.24"],
+                    "buildable": False,
                 },
                 "tcsh": {
-                    "externals": [
-                        {
-                            "spec": "tcsh@6.20.00%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "6.20.00"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "tcsh@6.20.00%gcc", "prefix": "/"}],
+                    "version": ["6.20.00"],
+                    "buildable": False,
                 },
                 "slirp4netns": {
-                    "externals": [
-                        {
-                            "spec": "slirp4netns@1.2.2%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.2.2"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "slirp4netns@1.2.2%gcc", "prefix": "/usr"}],
+                    "version": ["1.2.2"],
+                    "buildable": False,
                 },
                 "which": {
-                    "externals": [
-                        {
-                            "spec": "which@2.21%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.21"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "which@2.21%gcc", "prefix": "/usr"}],
+                    "version": ["2.21"],
+                    "buildable": False,
                 },
                 "unzip": {
-                    "externals": [
-                        {
-                            "spec": "unzip@6.00%gcc",
-                            "prefix": "/usr/bin"
-                        }
-                    ],
-                    "version": [
-                        "6.00"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "unzip@6.00%gcc", "prefix": "/usr/bin"}],
+                    "version": ["6.00"],
+                    "buildable": False,
                 },
                 "util-linux": {
-                    "externals": [
-                        {
-                            "spec": "util-linux@2.39.3%gcc",
-                            "prefix": "/"
-                        }
-                    ],
-                    "version": [
-                        "2.39.3"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "util-linux@2.39.3%gcc", "prefix": "/"}],
+                    "version": ["2.39.3"],
+                    "buildable": False,
                 },
                 "tcl": {
-                    "externals": [
-                        {
-                            "spec": "tcl@8.6.12%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "8.6.12"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "tcl@8.6.12%gcc", "prefix": "/usr"}],
+                    "version": ["8.6.12"],
+                    "buildable": False,
                 },
                 "xproto": {
-                    "externals": [
-                        {
-                            "spec": "xproto@7.0.31%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "7.0.31"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "xproto@7.0.31%gcc", "prefix": "/usr"}],
+                    "version": ["7.0.31"],
+                    "buildable": False,
                 },
                 "xmlto": {
-                    "externals": [
-                        {
-                            "spec": "xmlto@0.0.26%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "0.0.26"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "xmlto@0.0.26%gcc", "prefix": "/usr"}],
+                    "version": ["0.0.26"],
+                    "buildable": False,
                 },
                 "zlib": {
-                    "externals": [
-                        {
-                            "spec": "zlib@1.2.13%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.2.13"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "zlib@1.2.13%gcc", "prefix": "/usr"}],
+                    "version": ["1.2.13"],
+                    "buildable": False,
                 },
                 "gcc-runtime": {
-                    "externals": [
-                        {
-                            "spec": "gcc-runtime@7.5.0%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "7.5.0"
-                    ]
+                    "externals": [{"spec": "gcc-runtime@7.5.0%gcc", "prefix": "/usr"}],
+                    "version": ["7.5.0"],
                 },
                 "openssl": {
-                    "externals": [
-                        {
-                            "spec": "openssl@3.1.4%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "3.1.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "openssl@3.1.4%gcc", "prefix": "/usr"}],
+                    "version": ["3.1.4"],
+                    "buildable": False,
                 },
                 "zstd": {
-                    "externals": [
-                        {
-                            "spec": "zstd@1.5.5%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.5.5"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "zstd@1.5.5%gcc", "prefix": "/usr"}],
+                    "version": ["1.5.5"],
+                    "buildable": False,
                 },
                 "ruby": {
-                    "externals": [
-                        {
-                            "spec": "ruby@2.5.9%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.5.9"
-                    ]
+                    "externals": [{"spec": "ruby@2.5.9%gcc", "prefix": "/usr"}],
+                    "version": ["2.5.9"],
                 },
                 "check": {
-                    "externals": [
-                        {
-                            "spec": "check@0.15.2%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "0.15.2"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "check@0.15.2%gcc", "prefix": "/usr"}],
+                    "version": ["0.15.2"],
+                    "buildable": False,
                 },
                 "gdrcopy": {
-                    "externals": [
-                        {
-                            "spec": "gdrcopy@2.4.3%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "2.4.3"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "gdrcopy@2.4.3%gcc", "prefix": "/usr"}],
+                    "version": ["2.4.3"],
+                    "buildable": False,
                 },
                 "glproto": {
-                    "externals": [
-                        {
-                            "spec": "glproto@1.4.17%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.4.17"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "glproto@1.4.17%gcc", "prefix": "/usr"}],
+                    "version": ["1.4.17"],
+                    "buildable": False,
                 },
                 "libtirpc": {
-                    "externals": [
-                        {
-                            "spec": "libtirpc@1.3.4%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "1.3.4"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "libtirpc@1.3.4%gcc", "prefix": "/usr"}],
+                    "version": ["1.3.4"],
+                    "buildable": False,
                 },
                 "spindle": {
-                    "externals": [
-                        {
-                            "spec": "spindle@0.13%gcc",
-                            "prefix": "/usr"
-                        }
-                    ],
-                    "version": [
-                        "0.13"
-                    ],
-                    "buildable": False
+                    "externals": [{"spec": "spindle@0.13%gcc", "prefix": "/usr"}],
+                    "version": ["0.13"],
+                    "buildable": False,
                 },
-                "pkgconf": {
-                    "buildable": False
-                },
-                "zlib-ng": {
-                    "buildable": False
-                },
+                "pkgconf": {"buildable": False},
+                "zlib-ng": {"buildable": False},
                 "mpi": {"buildable": False},
             }
         }
 
-        print(self.mpi_config())
         selections["packages"] |= self.mpi_config()["packages"]
 
         if self.spec.satisfies("compiler=gcc"):
@@ -1049,11 +566,11 @@ class AnlPolaris(System):
         opts = super().system_specific_variables()
 
         opts.update(
-                {
-                    "extra_batch_opts": f"-l filesystems={self.spec.variants["filesystems"][0]}",
-                }
-            )
-        
+            {
+                "extra_batch_opts": f"-l filesystems={self.spec.variants['filesystems'][0]}",
+            }
+        )
+
         return opts
 
     def cuda_config(self, cuda_version):
