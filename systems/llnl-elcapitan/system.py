@@ -243,28 +243,28 @@ class LlnlElcapitan(System):
             self.mpi_gnu_abi = "11.2"
         else:
             if self.rocm_version >= Version("10.0"):
-                self.cce_version = Version("21.0.3")
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
                 # No working self.rccl_version
                 self.rccl_version = None
             elif self.rocm_version >= Version("7.14"):
-                self.cce_version = Version("21.0.3")
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
                 # No working self.rccl_version
                 self.rccl_version = Version("7.14")
             elif self.rocm_version >= Version("7.2.0"):
-                self.cce_version = Version("21.0.2")
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
                 # No working self.rccl_version
                 self.rccl_version = Version("7.2.0")
             elif self.rocm_version >= Version("7.0.0"):
-                self.cce_version = Version("21.0.1")
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
