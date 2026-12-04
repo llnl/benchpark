@@ -248,8 +248,8 @@ export SPACK_DISABLE_LOCAL_CONFIG=1
     first_time_dest = os.path.join(dest, "first-time.sh")
     if not os.path.exists(first_time_dest):
         with open(first_time_dest, "w", encoding="utf-8") as f:
-            f.write(f"""\
-this_script_dir=$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd)
+            f.write("""\
+this_script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
 venv_dir="$this_script_dir/mirror-venv"
 python3 -m venv $venv_dir && . $venv_dir/bin/activate
