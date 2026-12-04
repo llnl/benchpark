@@ -271,7 +271,7 @@ class LlnlElcapitan(System):
                 # No working self.rccl_version
                 self.rccl_version = Version("7.1.1")
             elif self.rocm_version >= Version("6.4.0"):
-                self.cce_version = Version("20.0.0")
+                self.cce_version = Version("20.0.2")
                 self.mpi_version = Version("9.0.1")
                 self.rccl_version = Version("6.4.1")
             elif self.rocm_version >= Version("6.0.0"):
