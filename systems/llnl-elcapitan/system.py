@@ -288,19 +288,19 @@ class LlnlElcapitan(System):
                 else self.override_cce_shortpath
             )
         if self.rocm_version >= Version("10.1"):
-            self.pmi_version = Version("6.1.16")
+            self.pmi_version = Version("6.1.17")
             self.pals_version = Version("1.2.12")
             self.llvm_version = Version("24.0.0")
         elif self.rocm_version >= Version("7.14"):
-            self.pmi_version = Version("6.1.16")
+            self.pmi_version = Version("6.1.17")
             self.pals_version = Version("1.2.12")
             self.llvm_version = Version("23.0.0")
         elif self.rocm_version >= Version("7.2.0"):
-            self.pmi_version = Version("6.1.16")
+            self.pmi_version = Version("6.1.17")
             self.pals_version = Version("1.2.12")
             self.llvm_version = Version("22.0.0")
         elif self.rocm_version >= Version("7.1.0"):
-            self.pmi_version = Version("6.1.16")
+            self.pmi_version = Version("6.1.17")
             self.pals_version = Version("1.2.12")
             self.llvm_version = Version("20.0.0")
         elif self.rocm_version >= Version("6.4.0"):
