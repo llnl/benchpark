@@ -19,7 +19,9 @@ def main(benchpark_wkp_dir, commit_info_file=None):
 
     cfg_path = find_dir(benchpark_wkp_dir, "auxiliary_software_files")
     if not cfg_path:
-        print(f"Warning: Could not find auxiliary_software_files in {benchpark_wkp_dir}")
+        print(
+            f"Warning: Could not find auxiliary_software_files in {benchpark_wkp_dir}"
+        )
         return
 
     # Load commit requirements if provided
@@ -47,7 +49,9 @@ def main(benchpark_wkp_dir, commit_info_file=None):
 
     # The section_data is a dict where the key might have override=True
     # We need to preserve that key and only modify the nested package data
-    packages_key = list(section_data.keys())[0]  # Should be a syaml_str with override=True
+    packages_key = list(section_data.keys())[
+        0
+    ]  # Should be a syaml_str with override=True
     packages_dict = section_data[packages_key]
 
     # Add require constraints for branch-based git packages
