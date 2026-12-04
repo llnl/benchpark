@@ -141,7 +141,7 @@ def test_mirror_create_copies_workspace_for_offline_use(
     assert "spack/share/spack/setup-env.sh" in (dest / "setup.sh").read_text()
     first_time = (dest / "first-time.sh").read_text()
     assert 'for workspace in $(python3 -c "import json; print' in first_time
-    assert 'workspace-list.json' in first_time
+    assert "workspace-list.json" in first_time
     assert 'workspace_path="$this_script_dir/$workspace"' in first_time
     assert 'commit_info="$workspace_path/git-commit-info.json"' in first_time
     assert 'redirect-git-urls.py "$workspace_path/configs" "$commit_info"' in first_time
@@ -257,7 +257,9 @@ def test_mirror_create_dry_run_only_prints_commands(
     # None of the external commands actually ran
     assert recorded_commands == []
     assert not (dest / "pip-cache").exists()
-    workspace_commit_info = dest / "dane" / "saxpy" / "workspace" / "git-commit-info.json"
+    workspace_commit_info = (
+        dest / "dane" / "saxpy" / "workspace" / "git-commit-info.json"
+    )
     assert workspace_commit_info.read_text().strip() == "{}"
 
 
