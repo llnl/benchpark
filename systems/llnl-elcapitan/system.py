@@ -144,7 +144,7 @@ class LlnlElcapitan(System):
             "7.2.0",
             "7.2.1",
             "7.14",
-            "10.0",
+            "10.1",
         ),
         description="ROCm version",
     )
@@ -242,7 +242,7 @@ class LlnlElcapitan(System):
             # cray-mpich 8.1.30 through 9.1.0 on the El Capitan systems.
             self.mpi_gnu_abi = "11.2"
         else:
-            if self.rocm_version >= Version("10.0"):
+            if self.rocm_version >= Version("10.1"):
                 self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
@@ -287,7 +287,19 @@ class LlnlElcapitan(System):
                 if self.override_cce_shortpath is None
                 else self.override_cce_shortpath
             )
-        if self.rocm_version >= Version("7.1.0"):
+        if self.rocm_version >= Version("10.1"):
+            self.pmi_version = Version("6.1.16")
+            self.pals_version = Version("1.2.12")
+            self.llvm_version = Version("24.0.0")
+        elif self.rocm_version >= Version("7.14"):
+            self.pmi_version = Version("6.1.16")
+            self.pals_version = Version("1.2.12")
+            self.llvm_version = Version("23.0.0")
+        elif self.rocm_version >= Version("7.2.0"):
+            self.pmi_version = Version("6.1.16")
+            self.pals_version = Version("1.2.12")
+            self.llvm_version = Version("22.0.0")
+        elif self.rocm_version >= Version("7.1.0"):
             self.pmi_version = Version("6.1.16")
             self.pals_version = Version("1.2.12")
             self.llvm_version = Version("20.0.0")
