@@ -23,7 +23,7 @@ class Remhos(
     variant(
         "workload",
         default="3d",
-        values=("2d", "3d"),
+        values=("3d",),
         description="2d or 3d run",
     )
 
@@ -74,10 +74,7 @@ class Remhos(
     maintainers("rfhaque")
 
     def compute_applications_section(self):
-        if self.spec.satisfies("workload=2d"):
-            self.add_experiment_variable("o", 3, False)
-            self.add_experiment_variable("p", 14, False)
-        elif self.spec.satisfies("workload=3d"):
+        if self.spec.satisfies("workload=3d"):
             if self.spec.satisfies("order=cubic"):
                 self.add_experiment_variable("o", 2, False)
             elif self.spec.satisfies("order=quadratic"):
@@ -85,14 +82,7 @@ class Remhos(
             self.add_experiment_variable("p", 10, False)
 
         if self.spec.satisfies("exec_mode=perf"):
-            if self.spec.satisfies("workload=2d"):
-                if self.spec.satisfies("+throughput"):
-                    self.add_experiment_variable("epm", 1024, True)
-                elif self.spec.satisfies("+weak"):
-                    self.add_experiment_variable("epm", 131072, True)
-                else:
-                    self.add_experiment_variable("epm", 1024, True)
-            elif self.spec.satisfies("workload=3d"):
+            if self.spec.satisfies("workload=3d"):
                 if self.spec.satisfies("+throughput"):
                     self.add_experiment_variable("epm", 512, True)
                 elif self.spec.satisfies("+weak"):
@@ -105,9 +95,7 @@ class Remhos(
                 else:
                     self.add_experiment_variable("epm", 512, True)
         else:
-            if self.spec.satisfies("workload=2d"):
-                self.add_experiment_variable("epm", 1024, True)
-            elif self.spec.satisfies("workload=3d"):
+            if self.spec.satisfies("workload=3d"):
                 self.add_experiment_variable("epm", 512, True)
 
         self.add_experiment_variable("dt", -1.0, False)
