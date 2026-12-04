@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 
 import spack.config as config
+import spack.util.spack_yaml as syaml
 
 
 def find_dir(root, target_name):
@@ -21,9 +22,6 @@ def main(benchpark_wkp_dir, commit_info_file=None):
         print(f"Warning: Could not find auxiliary_software_files in {benchpark_wkp_dir}")
         return
 
-    ds = config.DirectoryConfigScope("auxpath", cfg_path)
-    cfg = config.create_from(ds)
-
     # Load commit requirements if provided
     requirements = {}
     if commit_info_file:
@@ -35,12 +33,27 @@ def main(benchpark_wkp_dir, commit_info_file=None):
             with open(commit_info_path, "r") as f:
                 requirements = json.load(f)
 
+    if not requirements:
+        return
+
+    # Work directly with the DirectoryConfigScope to preserve override attributes
+    ds = config.DirectoryConfigScope("auxpath", cfg_path)
+
+    # Get the section data - this preserves the 'packages' key with its override attribute
+    section_data = ds._get_section("packages")
+    if section_data is None:
+        print(f"Warning: No packages section found in {cfg_path}")
+        return
+
+    # The section_data is a dict where the key might have override=True
+    # We need to preserve that key and only modify the nested package data
+    packages_key = list(section_data.keys())[0]  # Should be a syaml_str with override=True
+    packages_dict = section_data[packages_key]
+
     # Add require constraints for branch-based git packages
-    # FIX: Use path syntax (packages:pkgname) to avoid overwriting top-level 'packages:' key
-    # This preserves the override syntax ('packages:') that prevents merging with global configs
     for pkg_name, require_spec in requirements.items():
-        # Get existing package config, or start with empty dict if it doesn't exist
-        pkg_cfg = cfg.get(f"packages:{pkg_name}", default={})
+        # Get existing package config, or start with empty dict
+        pkg_cfg = packages_dict.get(pkg_name, {})
 
         # Append to existing require list if it exists, otherwise create new list
         if "require" in pkg_cfg:
@@ -54,11 +67,13 @@ def main(benchpark_wkp_dir, commit_info_file=None):
             # No existing require, create as list
             pkg_cfg["require"] = [require_spec]
 
-        # Set using path syntax - only modifies packages:pkgname, not packages itself!
-        cfg.set(f"packages:{pkg_name}", pkg_cfg, "auxpath")
+        # Update the package config in place
+        packages_dict[pkg_name] = pkg_cfg
 
-    if requirements:
-        print(f"Added commit requirements for: {list(requirements.keys())}")
+    # Write the section back - this uses syaml.dump_config which respects override attributes
+    ds._write_section("packages")
+
+    print(f"Added commit requirements for: {list(requirements.keys())}")
 
 
 if __name__ == "__main__":

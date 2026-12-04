@@ -228,9 +228,10 @@ export SPACK_DISABLE_LOCAL_CONFIG=1
             except json.JSONDecodeError:
                 workspace_list = []
 
-    # Add this workspace if not already tracked
-    if ramble_workspace_relative not in workspace_list:
-        workspace_list.append(ramble_workspace_relative)
+    # Add this workspace if not already tracked (convert Path to string for JSON)
+    workspace_str = str(ramble_workspace_relative)
+    if workspace_str not in workspace_list:
+        workspace_list.append(workspace_str)
 
     # Write updated workspace list
     with open(workspace_list_file, "w") as f:
