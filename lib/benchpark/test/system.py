@@ -212,7 +212,7 @@ def test_rocm7():
     [
         ("7.2.1", "/opt/rocm-7.2.1", "/opt/rocm-7.2.1/llvm"),
         ("7.14", "/opt/rocm/core-7.14", "/opt/rocm/core-7.14/lib/llvm"),
-        ("10.0", "/opt/rocm/core-10.0", "/opt/rocm/core-10.0/lib/llvm"),
+        ("10.1", "/opt/rocm/core-10.1", "/opt/rocm/core-10.1/lib/llvm"),
     ],
 )
 def test_rocm_install_prefix(version, rocm_prefix, llvm_prefix):
