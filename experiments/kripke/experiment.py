@@ -5,6 +5,7 @@
 
 from benchpark.caliper import Caliper
 from benchpark.directives import maintainers, variant
+from benchpark.error import BenchparkError
 from benchpark.experiment import Experiment
 from benchpark.programming_model import ProgrammingModel, ProgrammingModelType
 from benchpark.scaling import Scaling, ScalingMode
@@ -30,8 +31,8 @@ class Kripke(
 
     variant(
         "version",
-        default="2026.10.0",
-        values=("develop", "latest", "2026.10.0", "2025.12.0", "2025.07.0", "1.2.7.0"),
+        default="1.2.8",
+        values=("develop", "latest", "1.2.8", "1.2.7.0"),
         description="app version",
     )
 
@@ -58,7 +59,33 @@ class Kripke(
 
     maintainers("pearce8")
 
+    variant(
+        "hugepages",
+        default=False,
+        values=(True, False),
+        description="Use the associated system's huge-page mode",
+    )
+
+    def _use_hugetlbfs(self):
+        if not self.spec.satisfies("+hugepages"):
+            return False
+        system_spec = getattr(self, "system_spec", None)
+        if system_spec is None or not (
+            system_spec.satisfies("+thp") or system_spec.satisfies("+hugetlbfs")
+        ):
+            raise BenchparkError(
+                "kripke+hugepages requires an associated system with +thp or "
+                "+hugetlbfs. Initialize a matching system with 'benchpark system "
+                "init --dest <system> llnl-elcapitan +thp' or '+hugetlbfs', then "
+                "run 'benchpark experiment init <system> kripke+hugepages'."
+            )
+        return system_spec.satisfies("+hugetlbfs")
+
     def compute_applications_section(self):
+        self._use_hugetlbfs()
+        self.add_experiment_variable(
+            "use_hugepages", int(self.spec.satisfies("+hugepages")), True
+        )
         if self.spec.satisfies("exec_mode=test"):
             # Number of processes in each dimension
             self.add_experiment_variable(
@@ -323,9 +350,11 @@ class Kripke(
             if self.spec.variants["direct-device-plane"][0]
             else "~direct-device-plane"
         )
+        hugetlbfs = "+hugetlbfs" if self._use_hugetlbfs() else "~hugetlbfs"
         self.add_package_spec(
             self.name,
             [
-                f"kripke{self.determine_version()} {gam} {chai} {direct_device_plane} +mpi"
+                f"kripke{self.determine_version()} {gam} {chai} "
+                f"{direct_device_plane} {hugetlbfs} +mpi"
             ],
         )

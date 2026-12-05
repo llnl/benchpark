@@ -144,7 +144,7 @@ class LlnlElcapitan(System):
             "7.2.0",
             "7.2.1",
             "7.14",
-            "10.0",
+            "10.1",
         ),
         description="ROCm version",
     )
@@ -218,6 +218,20 @@ class LlnlElcapitan(System):
         description="Use Spindle for improving the library-loading performance of dynamically linked HPC applications.",
     )
 
+    variant(
+        "thp",
+        default=False,
+        values=(True, False),
+        description="Request transparent huge pages for the allocation",
+    )
+
+    variant(
+        "hugetlbfs",
+        default=False,
+        values=(True, False),
+        description="Reserve 512GB of huge pages per node for the allocation",
+    )
+
     def __init__(self, spec):
         super().__init__(spec)
         self.programming_models = [ROCmSystem(), OpenMPCPUOnlySystem()]
@@ -242,36 +256,36 @@ class LlnlElcapitan(System):
             # cray-mpich 8.1.30 through 9.1.0 on the El Capitan systems.
             self.mpi_gnu_abi = "11.2"
         else:
-            if self.rocm_version >= Version("10.0"):
-                self.cce_version = Version("21.0.3")
+            if self.rocm_version >= Version("10.1"):
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
                 # No working self.rccl_version
                 self.rccl_version = None
             elif self.rocm_version >= Version("7.14"):
-                self.cce_version = Version("21.0.3")
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
                 # No working self.rccl_version
                 self.rccl_version = Version("7.14")
             elif self.rocm_version >= Version("7.2.0"):
-                self.cce_version = Version("21.0.2")
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
                 # No working self.rccl_version
                 self.rccl_version = Version("7.2.0")
             elif self.rocm_version >= Version("7.0.0"):
-                self.cce_version = Version("21.0.1")
+                self.cce_version = Version("21.0.4")
                 self.mpi_version = Version("9.1.0")
                 # Modules for cce/21.0 named as cce/20.0, so do not change this
                 self.override_cce_shortpath = Version("20.0")
                 # No working self.rccl_version
                 self.rccl_version = Version("7.1.1")
             elif self.rocm_version >= Version("6.4.0"):
-                self.cce_version = Version("20.0.0")
+                self.cce_version = Version("20.0.2")
                 self.mpi_version = Version("9.0.1")
                 self.rccl_version = Version("6.4.1")
             elif self.rocm_version >= Version("6.0.0"):
@@ -287,8 +301,20 @@ class LlnlElcapitan(System):
                 if self.override_cce_shortpath is None
                 else self.override_cce_shortpath
             )
-        if self.rocm_version >= Version("7.1.0"):
-            self.pmi_version = Version("6.1.16")
+        if self.rocm_version >= Version("10.1"):
+            self.pmi_version = Version("6.1.17")
+            self.pals_version = Version("1.2.12")
+            self.llvm_version = Version("24.0.0")
+        elif self.rocm_version >= Version("7.14"):
+            self.pmi_version = Version("6.1.17")
+            self.pals_version = Version("1.2.12")
+            self.llvm_version = Version("23.0.0")
+        elif self.rocm_version >= Version("7.2.0"):
+            self.pmi_version = Version("6.1.17")
+            self.pals_version = Version("1.2.12")
+            self.llvm_version = Version("22.0.0")
+        elif self.rocm_version >= Version("7.1.0"):
+            self.pmi_version = Version("6.1.17")
             self.pals_version = Version("1.2.12")
             self.llvm_version = Version("20.0.0")
         elif self.rocm_version >= Version("6.4.0"):
@@ -931,6 +957,13 @@ class LlnlElcapitan(System):
             cfgs.append(compiler_section_for("cce", [cce_entry]))
         return merge_dicts(*cfgs)
 
+    def experiment_environment(self, experiment_spec):
+        if experiment_spec.satisfies("+hugepages") and (
+            self.spec.satisfies("+thp") or self.spec.satisfies("+hugetlbfs")
+        ):
+            return {"HSA_XNACK": 1}
+        return {}
+
     def system_specific_variables(self):
         opts = super().system_specific_variables()
 
@@ -941,6 +974,11 @@ class LlnlElcapitan(System):
             )
 
         extra_batch_opts = []
+
+        if self.spec.satisfies("+thp"):
+            opts["thp"] = "always"
+        if self.spec.satisfies("+hugetlbfs"):
+            opts["hugepages"] = "512GB"
 
         if not self.spec.variants["spindle"][0]:
             extra_batch_opts.append("-o spindle.level=off")

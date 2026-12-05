@@ -31,7 +31,7 @@ class Amg2023(
     variant(
         "version",
         default="20261006",
-        values=("develop", "latest", "20261006", "20240511"),
+        values=("develop", "latest", "20261006"),
         description="app version",
     )
 
@@ -51,9 +51,18 @@ class Amg2023(
 
     variant(
         "gpu-aware-mpi",
+        default=True,
+        values=(True, False),
+        description="Use GPU-aware MPI",
+        when="+rocm",
+    )
+
+    variant(
+        "gpu-aware-mpi",
         default=False,
         values=(True, False),
         description="Use GPU-aware MPI",
+        when="~rocm",
     )
 
     variant(

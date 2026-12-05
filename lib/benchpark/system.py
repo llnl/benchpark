@@ -152,6 +152,10 @@ class System(ExperimentSystemBase):
                 vars[x] = y
         return vars
 
+    def experiment_environment(self, experiment_spec):
+        """Return runtime environment settings for the experiment spec."""
+        return {}
+
     def compute_packages_section(self):
         selections = self.external_pkg_configs()
         return selections
