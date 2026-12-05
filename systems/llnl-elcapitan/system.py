@@ -218,6 +218,20 @@ class LlnlElcapitan(System):
         description="Use Spindle for improving the library-loading performance of dynamically linked HPC applications.",
     )
 
+    variant(
+        "thp",
+        default=False,
+        values=(True, False),
+        description="Request transparent huge pages for the allocation",
+    )
+
+    variant(
+        "hugetlbfs",
+        default=False,
+        values=(True, False),
+        description="Reserve 512GB of huge pages per node for the allocation",
+    )
+
     def __init__(self, spec):
         super().__init__(spec)
         self.programming_models = [ROCmSystem(), OpenMPCPUOnlySystem()]
@@ -931,6 +945,13 @@ class LlnlElcapitan(System):
             cfgs.append(compiler_section_for("cce", [cce_entry]))
         return merge_dicts(*cfgs)
 
+    def experiment_environment(self, experiment_spec):
+        if experiment_spec.satisfies("+hugepages") and (
+            self.spec.satisfies("+thp") or self.spec.satisfies("+hugetlbfs")
+        ):
+            return {"HSA_XNACK": 1}
+        return {}
+
     def system_specific_variables(self):
         opts = super().system_specific_variables()
 
@@ -941,6 +962,11 @@ class LlnlElcapitan(System):
             )
 
         extra_batch_opts = []
+
+        if self.spec.satisfies("+thp"):
+            opts["thp"] = "always"
+        if self.spec.satisfies("+hugetlbfs"):
+            opts["hugepages"] = "512GB"
 
         if not self.spec.variants["spindle"][0]:
             extra_batch_opts.append("-o spindle.level=off")
