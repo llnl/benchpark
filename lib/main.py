@@ -13,7 +13,10 @@ import shlex
 import subprocess
 import sys
 
-import yaml
+if sys.version_info[:2] < (3, 11):
+    sys.exit("ERR: Benchpark requires Python 3.11 or later.")
+
+import yaml  # noqa: E402
 
 # Process --version/--help early and exit before doing any further imports
 # (which can result in expensive cloning operations).
@@ -125,9 +128,6 @@ except ModuleNotFoundError:
 
 
 def main():
-    if sys.version_info[:2] < (3, 8):
-        raise Exception("Benchpark requires Python 3.8 or later.")
-
     parser = argparse.ArgumentParser(description="Benchpark")
     parser.add_argument(
         "-V", "--version", action="store_true", help="show version number and exit"

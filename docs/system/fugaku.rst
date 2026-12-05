@@ -8,7 +8,7 @@
  Running benchpark on Fugaku
 #############################
 
-Git is needed to clone Benchpark, and Python 3.8+ is needed to run Benchpark:
+Git is needed to clone Benchpark, and Python 3.11 or later is needed to run Benchpark.
 
 .. code-block:: bash
 
@@ -30,7 +30,7 @@ Load newer python environment and install dependencies:
     else
         source /vol0004/apps/oss/spack/share/spack/setup-env.sh
     fi
-    spack load python@3.10.8 /mzi2ihx; spack load py-pip@23.1.2 /ojmntoi
+    spack load python@3.11.6 /mzi2ihx; spack load py-pip@23.1.2 /ojmntoi
     pip install -r requirements.txt
 
 Set up the directory structure for your experiment:

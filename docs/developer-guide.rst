@@ -63,11 +63,11 @@ view of Benchpark's directory structure:
  Updating Python Dependencies
 ******************************
 
-Benchpark requires Python 3.8 or newer. Shared runtime and test dependencies live in
+Benchpark requires Python 3.11 or newer. Shared runtime and test dependencies live in
 ``requirements/benchpark.txt``. Add a lower bound only when Benchpark needs
-functionality from that release, and keep a release compatible with Python 3.8 available
-to pip. Otherwise, leave the requirement unpinned so pip can select a compatible
-release.
+functionality from that release, and keep a release compatible with Python 3.11
+available to pip. Otherwise, leave the requirement unpinned so pip can select a
+compatible release.
 
 Ramble's Python dependencies come from ``requirements.txt`` in its checkout, at the
 commit selected by ``checkout-versions.yaml``. Bootstrap installs them into the Python
@@ -80,7 +80,7 @@ requirements for offline installation.
 Documentation, style, and container requirements use exact pins for their respective
 Python environments. Use environment markers when different Python versions need
 different pins, as in ``requirements/docs.txt``. The dependency workflow installs shared
-requirements, bootstraps Ramble, and installs the analyze extra on Python 3.8 and 3.13,
+requirements, bootstraps Ramble, and installs the analyze extra on Python 3.11 and 3.13,
 then runs ``pip check``.
 
 Coverage tools live separately in ``requirements/coverage.txt``. Coverage measures which
