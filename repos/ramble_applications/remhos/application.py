@@ -69,7 +69,7 @@ class Remhos(ExecutableApplication):
         description='order (degree) of the finite element solution',
         workloads=['2d','3d'])
 
-    workload_variable('p', default='5',
+    workload_variable('p', default='10',
         description='problem number',
         workloads=['remhos'])
 
@@ -97,7 +97,7 @@ class Remhos(ExecutableApplication):
         description='vs',
         workloads=['2d','3d'])
 
-    workload_variable('ms', default='5',
+    workload_variable('ms', default='100',
         description='ms',
         workloads=['2d','3d'])
 
