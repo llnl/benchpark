@@ -4,6 +4,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 import argparse
+import json
 import os
 import shlex
 import subprocess
@@ -132,15 +133,18 @@ def test_mirror_create_copies_workspace_for_offline_use(
     svg = root / "spack" / "lib" / "spack" / "docs" / "_static" / "spack-logo-text.svg"
     assert not svg.exists()
 
-    assert (dest / "git-commit-info.json").read_text() == '{"saxpy": "0123abc"}'
+    workspace_commit_info = copied / "git-commit-info.json"
+    assert json.loads(workspace_commit_info.read_text()) == {"saxpy": "0123abc"}
     assert (dest / "redirect-git-urls.py").exists()
     assert (dest / "modifiers").is_dir()
     assert (dest / "repos" / "ramble_applications").is_dir()
     assert "spack/share/spack/setup-env.sh" in (dest / "setup.sh").read_text()
     first_time = (dest / "first-time.sh").read_text()
-    assert "redirect-git-urls.py $this_script_dir/dane git-commit-info.json" in (
-        first_time
-    )
+    assert 'for workspace in $(python3 -c "import json; print' in first_time
+    assert "workspace-list.json" in first_time
+    assert 'workspace_path="$this_script_dir/$workspace"' in first_time
+    assert 'commit_info="$workspace_path/git-commit-info.json"' in first_time
+    assert 'redirect-git-urls.py "$workspace_path/configs" "$commit_info"' in first_time
 
     env_dir = ramble_workspace / "software" / "saxpy"
     req_file = paths.benchpark_root / "requirements.txt"
@@ -253,7 +257,10 @@ def test_mirror_create_dry_run_only_prints_commands(
     # None of the external commands actually ran
     assert recorded_commands == []
     assert not (dest / "pip-cache").exists()
-    assert (dest / "git-commit-info.json").read_text() == ""
+    workspace_commit_info = (
+        dest / "dane" / "saxpy" / "workspace" / "git-commit-info.json"
+    )
+    assert workspace_commit_info.read_text().strip() == "{}"
 
 
 def test_mirror_create_requires_set_up_ramble_workspace(
