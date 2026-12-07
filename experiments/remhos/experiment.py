@@ -22,9 +22,16 @@ class Remhos(
 ):
     variant(
         "workload",
-        default="2d",
-        values=("2d", "3d"),
+        default="3d",
+        values=("3d",),
         description="2d or 3d run",
+    )
+
+    variant(
+        "order",
+        default="cubic",
+        values=("quadratic", "cubic"),
+        description="solution order",
     )
 
     variant(
@@ -36,9 +43,18 @@ class Remhos(
 
     variant(
         "gpu-aware-mpi",
+        default=True,
+        values=(True, False),
+        description="Use GPU-aware MPI",
+        when="+rocm",
+    )
+
+    variant(
+        "gpu-aware-mpi",
         default=False,
         values=(True, False),
         description="Use GPU-aware MPI",
+        when="~rocm",
     )
 
     variant(
@@ -58,34 +74,30 @@ class Remhos(
     maintainers("rfhaque")
 
     def compute_applications_section(self):
+        if self.spec.satisfies("workload=3d"):
+            if self.spec.satisfies("order=cubic"):
+                self.add_experiment_variable("o", 2, False)
+            elif self.spec.satisfies("order=quadratic"):
+                self.add_experiment_variable("o", 1, False)
+            self.add_experiment_variable("p", 10, False)
+
         if self.spec.satisfies("exec_mode=perf"):
-            if self.spec.satisfies("workload=2d"):
-                if self.spec.satisfies("+throughput"):
-                    self.add_experiment_variable("epm", 1024, True)
-                elif self.spec.satisfies("+weak"):
-                    self.add_experiment_variable("epm", 131072, True)
-                else:
-                    self.add_experiment_variable("epm", 1024, True)
-                self.add_experiment_variable("o", 3, False)
-                self.add_experiment_variable("p", 14, False)
-            elif self.spec.satisfies("workload=3d"):
+            if self.spec.satisfies("workload=3d"):
                 if self.spec.satisfies("+throughput"):
                     self.add_experiment_variable("epm", 512, True)
                 elif self.spec.satisfies("+weak"):
-                    self.add_experiment_variable("epm", 131072, True)
+                    if self.spec.satisfies("order=cubic"):
+                        self.add_experiment_variable("order", "cubic", True)
+                        self.add_experiment_variable("epm", 524288, True)
+                    elif self.spec.satisfies("order=quadratic"):
+                        self.add_experiment_variable("order", "quadratic", True)
+                        self.add_experiment_variable("epm", 1835008, True)
                 else:
                     self.add_experiment_variable("epm", 512, True)
-                self.add_experiment_variable("o", 2, False)
-                self.add_experiment_variable("p", 10, False)
         else:
-            if self.spec.satisfies("workload=2d"):
-                self.add_experiment_variable("epm", 1024, True)
-                self.add_experiment_variable("o", 3, False)
-                self.add_experiment_variable("p", 14, False)
-            elif self.spec.satisfies("workload=3d"):
+            if self.spec.satisfies("workload=3d"):
                 self.add_experiment_variable("epm", 512, True)
-                self.add_experiment_variable("o", 2, False)
-                self.add_experiment_variable("p", 10, False)
+
         self.add_experiment_variable("dt", -1.0, False)
         self.add_experiment_variable("tf", 0.5, False)
         self.add_experiment_variable("ho", 3, False)

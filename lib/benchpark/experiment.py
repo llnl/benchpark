@@ -473,6 +473,12 @@ class Experiment(
         if self.spec.variants["package_manager"][0] == "user-managed":
             self.add_experiment_variable(self.name + "_path", "None")
 
+        system_spec = getattr(self, "system_spec", None)
+        if system_spec is not None:
+            self.env_vars["set"].update(
+                system_spec.system.experiment_environment(self.spec)
+            )
+
         self.compute_applications_section()
         self.apply_variable_overrides()
 

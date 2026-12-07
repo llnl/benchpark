@@ -76,9 +76,10 @@ def main():
             color.cprint("@*b" + package + "@.")
 
             # Read the files
-            with open(spack_package_path, "r") as file1, open(
-                benchpark_package_path, "r"
-            ) as file2:
+            with (
+                open(spack_package_path, "r") as file1,
+                open(benchpark_package_path, "r") as file2,
+            ):
                 spack_lines = [
                     line for line in file1 if not line.lstrip().startswith("#")
                 ]
