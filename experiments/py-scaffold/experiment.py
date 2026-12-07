@@ -93,22 +93,35 @@ class PyScaffold(
                 "Use the 'torchrun-hpc' launcher mode for this benchmark. Set 'allocation=torchrun-hpc'"
             )
 
-        # Spec that will be written into requirements.txt for pip install
-        find_links = [
-            "--find-links https://download.pytorch.org/whl/torch/",
-            "--find-links https://download.pytorch.org/whl/torchaudio/",
-            "--find-links https://download.pytorch.org/whl/torchvision/",
+        # ScaFFold no longer provides cuda or rocm extras. Select PyTorch
+        # explicitly and keep the shared dependencies in ScaFFold's metadata.
+        scaffold_req = "ScaFFold @ git+https://github.com/LBANN/ScaFFold.git"
+        pip_options = []
+        extra_reqs = [
+            "distconv @ git+https://github.com/LBANN/DistConv.git@084b20a",
         ]
-        extra_reqs = []
         if self.spec.satisfies("+rocm"):
-            model = "rocm"
-            find_links.append(
-                "--find-links https://download.pytorch.org/whl/triton-rocm/"
+            scaffold_req = "ScaFFold[torch] @ git+https://github.com/LBANN/ScaFFold.git"
+            pip_options.extend(
+                [
+                    "--extra-index-url https://download.pytorch.org/whl/rocm7.14",
+                    "--find-links https://download.pytorch.org/whl/triton-rocm/",
+                ]
             )
+            extra_reqs.extend(["triton-rocm", "torch==2.15.0+rocm7.14"])
+            # Allow the site-specific MPICH build if it is available.
+            # ScaFFold requires mpi4py==4.1.2 in its base dependencies.
         elif self.spec.satisfies("+cuda"):
-            model = "cuda"
-            # prevent using +mpich version from wci
-            extra_reqs.append("mpi4py===4.1.1")
+            pip_options.append(
+                "--extra-index-url https://download.pytorch.org/whl/cu132"
+            )
+            extra_reqs.extend(
+                [
+                    "torch==2.15.0+cu132",
+                    # Prevent using the WCI +mpich build on CUDA systems.
+                    "mpi4py===4.1.2",
+                ]
+            )
         self.add_package_spec(
             self.name,
             [f"py-scaffold@{self.spec.variants['version'][0]}"],
@@ -116,12 +129,6 @@ class PyScaffold(
         )
         self.add_package_spec(
             self.name,
-            [
-                "\n".join(
-                    find_links
-                    + [f"ScaFFold[{model}] @ git+https://github.com/LBANN/ScaFFold.git"]
-                    + extra_reqs
-                ),
-            ],
+            ["\n".join(pip_options + [scaffold_req] + extra_reqs)],
             package_manager="pip",
         )
