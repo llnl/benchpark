@@ -567,7 +567,7 @@ def prepare_data(**kwargs):
 
     # Compute percentage
     if kwargs.get("chart_type") == "percentage":
-        tk.dataframe[metric + "-perc"] = 0
+        tk.dataframe[metric + "-perc"] = 0.0
         for profile in tk.profile:
             tk.dataframe.loc[(slice(None), profile), metric + "-perc"] = (
                 tk.dataframe.loc[(slice(None), profile), metric]
