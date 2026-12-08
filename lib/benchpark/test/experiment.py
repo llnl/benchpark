@@ -40,6 +40,15 @@ def test_experiment_repository_lookup_uses_namespace(monkeypatch):
     assert requested_names == ["test.saxpy"]
 
 
+def test_hecbench_suite_resolution():
+    spec = benchpark.spec.ExperimentSpec("hecbench.suite +cuda").concretize()
+
+    assert spec.fullname == "hecbench.suite"
+    assert spec.experiment_class.namespace == "hecbench"
+    assert spec.experiment_class.__module__ == "benchpark.expr.hecbench.suite"
+    assert spec.satisfies("+cuda")
+
+
 def test_write_yaml(monkeypatch, tmpdir):
     spec = benchpark.spec.ExperimentSpec("saxpy").concretize()
     experiment = spec.experiment

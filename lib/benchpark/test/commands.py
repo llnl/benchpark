@@ -49,6 +49,7 @@ def test_list():
             for experiment in ["nbody", "softmax", "wmma"]:
                 expected = f"hecbench.{experiment}+[cuda|rocm|mpi]"
                 assert expected in result_with_title.stdout
+            assert "hecbench.suite+[openmp|cuda|rocm]" in result_with_title.stdout
             assert "    hecbench\n" not in result_with_title.stdout
 
     # Check filtering
