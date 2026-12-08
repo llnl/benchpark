@@ -55,6 +55,7 @@ def test_dgx_cuda_arch():
         ("riken-fugaku compiler=fj", "stream"),
         ("riken-gh200 compiler=nvhpc", "gromacs+cuda"),
         ("riken-dgx compiler=cuda", "babelstream+cuda"),
+        ("riken-fugaku compiler=fj", "mvmc"),
         ("riken-genoa compiler=gcc", "stream"),
         ("riken-rikyu compiler=nvhpc", "babelstream+cuda"),
         ("riken-gh200 compiler=gcc", "stream"),
