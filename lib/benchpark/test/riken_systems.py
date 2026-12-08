@@ -53,6 +53,8 @@ def test_dgx_cuda_arch():
     "system_spec,experiment_spec",
     [
         ("riken-fugaku compiler=fj", "stream"),
+        ("riken-fugaku compiler=fj", "genesis+openmp"),
+        ("riken-dgx compiler=nvhpc", "genesis+cuda backend=gpu"),
         ("riken-gh200 compiler=nvhpc", "gromacs+cuda"),
         ("riken-dgx compiler=cuda", "babelstream+cuda"),
         ("riken-genoa compiler=gcc", "stream"),
