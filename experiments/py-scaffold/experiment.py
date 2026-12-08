@@ -83,6 +83,14 @@ class PyScaffold(
             total_problem_size="{batch_size}*{n_gpus}/{shards}",
         )
 
+        if self.spec.satisfies("+rocm") and self.system_spec.name == "llnl-elcapitan":
+            net_plugin = self.system_spec.system.system_specific_variables().get(
+                "rccl_net_plugin"
+            )
+            if net_plugin:
+                self.set_environment_variable("NCCL_NET_PLUGIN", net_plugin)
+
+
     def compute_package_section(self):
         if self.spec.variants["package_manager"][0] != "spack-pip":
             raise ValueError(
