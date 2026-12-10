@@ -27,6 +27,7 @@ SKIP_EXPR = [
     "stream generic-x86",
     "stream fluxtainer",
     "stream riken-dgx",
+    "stream riken-cloud cluster=dgx",
     # Broken URL's in application.py going to cause dryrun failure
     "genesis",
     # Not ProgrammingModelType.Mpionly
