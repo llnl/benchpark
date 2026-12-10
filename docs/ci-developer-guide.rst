@@ -123,11 +123,14 @@ file containing, the SSH private key for ``benchpark-performance``.
 ``BENCHPARK_PERF_REPO_URL`` indicates the destination repository. The dashboard update
 job publishes with the Plotly Cloud CLI. Set ``PLOTLY_API_KEY`` or
 ``PLOTLY_CLOUD_API_KEY`` to a Plotly Cloud API key. The job clones WARDEN from
-``WARDEN_REPO_URL``, which defaults to ``https://github.com/llnl/warden.git``, and runs
-``warden_init_or_update``. It then runs
+``WARDEN_REPO_URL``, which defaults to ``https://github.com/llnl/warden.git`` for the
+dashboard source. It installs and runs ``warden_init_or_update`` from
+``WARDEN_INIT_OR_UPDATE_PACKAGE_URL``, which defaults to
+``https://github.com/sandialabs/warden.git``. It then runs
 ``scripts/build_plotly_cloud_files.py --output plotly-cloud-files-v3`` and publishes
 that generated upload directory. Override those WARDEN commands with
-``WARDEN_INIT_OR_UPDATE_CMD``, ``WARDEN_PLOTLY_CLOUD_BUILD_SCRIPT``, and
+``WARDEN_INIT_OR_UPDATE_CMD``, ``WARDEN_INIT_OR_UPDATE_PACKAGE_URL``,
+``WARDEN_INIT_OR_UPDATE_PACKAGE_REF``, ``WARDEN_PLOTLY_CLOUD_BUILD_SCRIPT``, and
 ``WARDEN_PLOTLY_CLOUD_OUTPUT_DIR`` only if WARDEN changes its interface. Set
 ``WARDEN_REF`` to pin a branch, tag, or commit. ``WARDEN_CHECKOUT_PATH`` can override
 cloning and point to an already available WARDEN checkout; ``PLOTLY_CLOUD_APP_PATH`` is

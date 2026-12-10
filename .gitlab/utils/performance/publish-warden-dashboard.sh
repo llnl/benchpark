@@ -14,9 +14,12 @@ dash_requirement_pin="${PLOTLY_CLOUD_DASH_REQUIREMENT_PIN:-dash==4.5.0}"
 dmc_requirement_pin="${PLOTLY_CLOUD_DMC_REQUIREMENT_PIN:-dash-mantine-components==3.0.0}"
 warden_repo_url="${WARDEN_REPO_URL:-https://github.com/llnl/warden.git}"
 warden_update_cmd="${WARDEN_INIT_OR_UPDATE_CMD:-warden_init_or_update}"
+warden_update_package_url="${WARDEN_INIT_OR_UPDATE_PACKAGE_URL:-https://github.com/sandialabs/warden.git}"
+warden_update_package_ref="${WARDEN_INIT_OR_UPDATE_PACKAGE_REF:-}"
 warden_build_script="${WARDEN_PLOTLY_CLOUD_BUILD_SCRIPT:-scripts/build_plotly_cloud_files.py}"
 warden_build_output_dir="${WARDEN_PLOTLY_CLOUD_OUTPUT_DIR:-plotly-cloud-files-v3}"
 plotly_venv=""
+warden_update_venv=""
 warden_checkout_root=""
 warden_worktree_path=""
 staged_app_root=""
@@ -24,6 +27,9 @@ staged_app_root=""
 cleanup() {
     if [[ -n "${plotly_venv}" ]]; then
         rm -rf "${plotly_venv}"
+    fi
+    if [[ -n "${warden_update_venv}" ]]; then
+        rm -rf "${warden_update_venv}"
     fi
     if [[ -n "${warden_checkout_root}" ]]; then
         rm -rf "${warden_checkout_root}"
@@ -63,28 +69,61 @@ resolve_warden_worktree_path() {
     fi
 }
 
+install_warden_update_cmd() {
+    local package_spec
+    local ref_description=""
+
+    if [[ -z "${warden_update_package_url}" ]]; then
+        return 1
+    fi
+
+    if [[ -n "${warden_update_package_ref}" ]]; then
+        ref_description=" at ${warden_update_package_ref}"
+    fi
+    echo "Installing ${warden_update_cmd} from ${warden_update_package_url}${ref_description}."
+
+    warden_update_venv="$(mktemp -d)" || return 1
+    "${python}" -m venv "${warden_update_venv}" || return 1
+
+    if [[ "${warden_update_package_url}" == git+* ]]; then
+        package_spec="${warden_update_package_url}"
+        if [[ -n "${warden_update_package_ref}" ]]; then
+            package_spec="${package_spec}@${warden_update_package_ref}"
+        fi
+    elif [[ "${warden_update_package_url}" == /* || "${warden_update_package_url}" == .* ]]; then
+        package_spec="${warden_update_package_url}"
+    elif [[ -n "${warden_update_package_ref}" ]]; then
+        package_spec="git+${warden_update_package_url}@${warden_update_package_ref}"
+    else
+        package_spec="git+${warden_update_package_url}"
+    fi
+
+    "${warden_update_venv}/bin/python" -m pip install "${package_spec}" || return 1
+
+    if [[ ! -x "${warden_update_venv}/bin/${warden_update_cmd}" ]]; then
+        echo "Installed package did not provide ${warden_update_cmd}." >&2
+        return 1
+    fi
+
+    PATH="${warden_update_venv}/bin:${PATH}"
+}
+
 run_warden_init_or_update() {
     local update_exe
+    local previous_dir
 
     echo "Updating WARDEN dashboard app files with ${warden_update_cmd}."
-    (
-        cd "${warden_worktree_path}"
+    install_warden_update_cmd || {
+        echo "Failed to install ${warden_update_cmd}." >&2
+        exit 1
+    }
+    update_exe="${warden_update_venv}/bin/${warden_update_cmd}"
 
-        if command -v "${warden_update_cmd}" >/dev/null 2>&1; then
-            update_exe="$(command -v "${warden_update_cmd}")"
-        elif [[ -x "./${warden_update_cmd}" ]]; then
-            update_exe="./${warden_update_cmd}"
-        elif [[ -x "./bin/${warden_update_cmd}" ]]; then
-            update_exe="./bin/${warden_update_cmd}"
-        elif [[ -x "./scripts/${warden_update_cmd}" ]]; then
-            update_exe="./scripts/${warden_update_cmd}"
-        else
-            echo "Cannot find executable ${warden_update_cmd} in PATH, WARDEN root, bin/, or scripts/." >&2
-            exit 1
-        fi
+    previous_dir="${PWD}"
+    cd "${warden_worktree_path}"
 
-        "${update_exe}"
-    )
+    "${update_exe}"
+    cd "${previous_dir}"
 }
 
 build_plotly_cloud_files() {
