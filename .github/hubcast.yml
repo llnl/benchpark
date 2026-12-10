@@ -18,4 +18,4 @@ Repo:
   sync_drafts_msg: true
   # Optional: create GitLab MRs from GitHub PRs
   # allows developers to create synthetic merge commits using GitLab's merged results pipelines feature
-  create_mr: false
+  create_mr: true

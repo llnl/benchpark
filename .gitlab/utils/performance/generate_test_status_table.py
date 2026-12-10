@@ -75,8 +75,6 @@ def parse_args():
     parser.add_argument(
         "gitlab_pipeline_start_date", help="Date when GitLab pipeline was started."
     )
-#    parser.add_argument("github_pr_branch", help="GitHub PR branch name.")
-#    parser.add_argument("github_pr_num", help="GitHub PR number.")
     return parser.parse_args()
 
 
@@ -228,7 +226,7 @@ def add_cell(ax, x, y, width, height, status, markers=None):
         )
 
 
-def render_table(summary, output_path, pipeline_date):
+def render_table(summary, output_path, pipeline_date, github_pr_number=""):
     results = summary.get("results", [])
     rows, hosts, matrix, row_packages = build_matrix(results)
 
@@ -241,7 +239,7 @@ def render_table(summary, output_path, pipeline_date):
     cell_width = 1.45
     packages_width = 2.35
     header_height = 0.82
-    title_height = 0.62
+    title_height = 0.86 if github_pr_number else 0.62
     legend_height = 2.4
     margin = 0.25
 
@@ -282,15 +280,19 @@ def render_table(summary, output_path, pipeline_date):
     left = margin
     table_left = left + (content_width - table_width) / 2
     top = total_height - margin
-    title_y = top - 0.25
+    title_y = top - title_height / 2
     table_top = top - title_height
     header_bottom = table_top - header_height
     table_bottom = header_bottom - sum(row_heights)
+    title_lines = ["CI Experiment Status"]
+    if github_pr_number:
+        title_lines.append(f"GitHub PR #{github_pr_number}")
+    title_lines.append(pipeline_date)
 
     ax.text(
         left + content_width / 2,
         title_y,
-        "CI Experiment Status\n" + pipeline_date,
+        "\n".join(title_lines),
         ha="center",
         va="center",
         fontsize=14,
@@ -508,23 +510,23 @@ def main():
     summary_path = Path(args.summary_json)
     gitlab_pipeline_iid = args.gitlab_pipeline_iid
     gitlab_job_id = args.gitlab_job_id
-#    github_pr_branch = args.github_pr_branch
-#    github_pr_num = args.github_pr_num
+    github_pr_number = os.environ.get("GITHUB_PR_NUMBER", "")
     time_pipeline_created = args.gitlab_pipeline_start_date
     fname = (
         "test_status_table_pipelineiid"
         + gitlab_pipeline_iid
         + "_jobid"
         + gitlab_job_id
-        + ".png"
     )
+    if github_pr_number:
+        fname += "_githubpr" + github_pr_number
+    fname += ".png"
     output_path = summary_path.with_name(fname)
     render_table(
         load_summary(summary_path),
         output_path,
         time_pipeline_created,
-#        github_pr_branch,
-#        github_pr_num,
+        github_pr_number,
     )
     print(f"Wrote {output_path}")
 

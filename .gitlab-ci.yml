@@ -8,7 +8,8 @@ workflow:
     - if: $CI_PIPELINE_SOURCE == "web"
       when: always
 
-    # Feature branch pipelines should diff against the integration target.
+    # Hubcast creates GitLab MRs for GitHub PRs; skip the mirrored branch-push
+    # pipeline and use the MR pipeline so GitHub PR metadata is available.
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH != "develop"
       changes:
         compare_to: refs/heads/develop
@@ -30,6 +31,12 @@ workflow:
           - pyproject.toml
           - remote-urls.yaml
           - requirements.txt
+      when: never
+
+    # GitLab MR pipelines are created by Hubcast from GitHub PRs.
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths: *workflow_change_paths
 
     # Develop pipelines should diff against the previous develop commit.
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
@@ -108,12 +115,24 @@ generate_test_summary:
     - . /usr/workspace/benchpark-dev/benchpark-venv/$SYS_TYPE/bin/activate
     - ./bin/benchpark configure --bootstrap-location $CUSTOM_CI_BUILDS_DIR
     - bash .gitlab/utils/performance/aggregate-test-metadata.sh
-    - >
-      python .gitlab/utils/performance/generate_test_status_table.py
-      artifact-test-summary/test_metadata_summary.json
-      $CI_PIPELINE_IID
-      $CI_JOB_ID
-      $CI_PIPELINE_CREATED_AT
+    - |
+      GITHUB_PR_NUMBER=""
+      if [[ "${CI_PIPELINE_SOURCE:-}" == "merge_request_event" ]]; then
+        GITHUB_PR_NUMBER="$(
+          printf '%s\n' "${CI_MERGE_REQUEST_DESCRIPTION:-}" \
+            | sed -nE "s#.*github.com/${GITHUB_PROJECT_ORG}/${GITHUB_PROJECT_NAME}/pull/([0-9]+).*#\1#p" \
+            | head -n1
+        )"
+        if [[ -z "${GITHUB_PR_NUMBER}" && "${CI_MERGE_REQUEST_SOURCE_BRANCH_NAME:-}" =~ ^pr-([0-9]+)$ ]]; then
+          GITHUB_PR_NUMBER="${BASH_REMATCH[1]}"
+        fi
+      fi
+      export GITHUB_PR_NUMBER
+      python .gitlab/utils/performance/generate_test_status_table.py \
+        artifact-test-summary/test_metadata_summary.json \
+        "${CI_PIPELINE_IID}" \
+        "${CI_JOB_ID}" \
+        "${CI_PIPELINE_CREATED_AT}"
   artifacts:
     when: always
     paths: [artifact-test-summary/]
