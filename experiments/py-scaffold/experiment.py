@@ -90,7 +90,6 @@ class PyScaffold(
             if net_plugin:
                 self.set_environment_variable("NCCL_NET_PLUGIN", net_plugin)
 
-
     def compute_package_section(self):
         if self.spec.variants["package_manager"][0] != "spack-pip":
             raise ValueError(
