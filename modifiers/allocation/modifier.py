@@ -28,8 +28,6 @@ class AllocOpt(Enum):
     SYS_GPUS_PER_NODE = 100
     SYS_CORES_PER_NODE = 101
     SYS_MEM_PER_NODE_GB = 102
-    # The scheduler decides a job's node count from its GPU request alone
-    # and ignores -N (riken-rikyu); see slurm_instructions.
     SYS_NODES_BY_GPUS = 103
 
     # Scheduler identification and other high-level instructions
