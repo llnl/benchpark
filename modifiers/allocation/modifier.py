@@ -364,13 +364,8 @@ class Allocation(BasicModifier):
         # than -N says. The step inside keeps the experiment's own count.
         # Single-node jobs are left as they are.
         n_gpus_job = v.n_gpus
-        if (
-            v.sys_nodes_by_gpus
-            and v.n_nodes
-            and int(v.n_nodes) > 1
-            and v.sys_gpus_per_node
-        ):
-            n_gpus_job = int(v.n_nodes) * int(v.sys_gpus_per_node)
+        if v.sys_nodes_by_gpus and v.n_nodes > 1 and v.sys_gpus_per_node:
+            n_gpus_job = v.n_nodes * v.sys_gpus_per_node
 
         if v.n_gpus:
             if self._usage_mode == "torchrun-hpc":
