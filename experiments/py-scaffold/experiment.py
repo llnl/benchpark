@@ -83,6 +83,13 @@ class PyScaffold(
             total_problem_size="{batch_size}*{n_gpus}/{shards}",
         )
 
+        if self.spec.satisfies("+rocm") and self.system_spec.name == "llnl-elcapitan":
+            net_plugin = self.system_spec.system.system_specific_variables().get(
+                "rccl_net_plugin"
+            )
+            if net_plugin:
+                self.set_environment_variable("NCCL_NET_PLUGIN", net_plugin)
+
     def compute_package_section(self):
         if self.spec.variants["package_manager"][0] != "spack-pip":
             raise ValueError(
@@ -93,35 +100,14 @@ class PyScaffold(
                 "Use the 'torchrun-hpc' launcher mode for this benchmark. Set 'allocation=torchrun-hpc'"
             )
 
-        # Spec that will be written into requirements.txt for pip install
-        find_links = [
-            "--find-links https://download.pytorch.org/whl/torch/",
-            "--find-links https://download.pytorch.org/whl/torchaudio/",
-            "--find-links https://download.pytorch.org/whl/torchvision/",
-        ]
-        extra_reqs = []
-        if self.spec.satisfies("+rocm"):
-            model = "rocm"
-            find_links.append(
-                "--find-links https://download.pytorch.org/whl/triton-rocm/"
-            )
-        elif self.spec.satisfies("+cuda"):
-            model = "cuda"
-            # prevent using +mpich version from wci
-            extra_reqs.append("mpi4py===4.1.1")
         self.add_package_spec(
             self.name,
             [f"py-scaffold@{self.spec.variants['version'][0]}"],
             package_manager="spack",
         )
+        # Spack installs this file into Ramble's environment view.
         self.add_package_spec(
             self.name,
-            [
-                "\n".join(
-                    find_links
-                    + [f"ScaFFold[{model}] @ git+https://github.com/LBANN/ScaFFold.git"]
-                    + extra_reqs
-                ),
-            ],
+            ["-r ramble/share/py-scaffold/requirements.txt"],
             package_manager="pip",
         )

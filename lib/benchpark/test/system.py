@@ -202,7 +202,7 @@ def test_system_timeout():
 
 def test_rocm7():
     sys_spec = benchpark.spec.SystemSpec(
-        "llnl-elcapitan cluster=tuolumne rocm=7.2.0"
+        "llnl-elcapitan cluster=tuolumne rocm=7.2.1"
     ).concretize()
     sys_spec.system.compute_compilers_section()
 
@@ -212,7 +212,7 @@ def test_rocm7():
     [
         ("7.2.1", "/opt/rocm-7.2.1", "/opt/rocm-7.2.1/llvm"),
         ("7.14", "/opt/rocm/core-7.14", "/opt/rocm/core-7.14/lib/llvm"),
-        ("10.1", "/opt/rocm/core-10.1", "/opt/rocm/core-10.1/lib/llvm"),
+        ("10.2", "/opt/rocm/core-10.2", "/opt/rocm/core-10.2/lib/llvm"),
     ],
 )
 def test_rocm_install_prefix(version, rocm_prefix, llvm_prefix):

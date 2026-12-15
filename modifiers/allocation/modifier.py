@@ -28,8 +28,6 @@ class AllocOpt(Enum):
     SYS_GPUS_PER_NODE = 100
     SYS_CORES_PER_NODE = 101
     SYS_MEM_PER_NODE_GB = 102
-    # The scheduler decides a job's node count from its GPU request alone
-    # and ignores -N (riken-rikyu); see slurm_instructions.
     SYS_NODES_BY_GPUS = 103
 
     # Scheduler identification and other high-level instructions
@@ -348,9 +346,10 @@ class Allocation(BasicModifier):
 
         launch_cmd = "srun" if self._usage_mode == "standard" else self._usage_mode
 
-        if v.n_threads_per_proc and int(v.n_threads_per_proc) > 1:
-            srun_opts.append(f"-c {v.n_threads_per_proc}")
-            sbatch_opts.append(f"-c {v.n_threads_per_proc}")
+        cpus_per_task = v.n_cores_per_rank or v.n_threads_per_proc
+        if cpus_per_task > 1:
+            srun_opts.append(f"-c {cpus_per_task}")
+            sbatch_opts.append(f"-c {cpus_per_task}")
 
         if v.n_ranks:
             if self._usage_mode == "torchrun-hpc":
@@ -365,13 +364,8 @@ class Allocation(BasicModifier):
         # than -N says. The step inside keeps the experiment's own count.
         # Single-node jobs are left as they are.
         n_gpus_job = v.n_gpus
-        if (
-            v.sys_nodes_by_gpus
-            and v.n_nodes
-            and int(v.n_nodes) > 1
-            and v.sys_gpus_per_node
-        ):
-            n_gpus_job = int(v.n_nodes) * int(v.sys_gpus_per_node)
+        if v.sys_nodes_by_gpus and v.n_nodes > 1 and v.sys_gpus_per_node:
+            n_gpus_job = v.n_nodes * v.sys_gpus_per_node
 
         if v.n_gpus:
             if self._usage_mode == "torchrun-hpc":
