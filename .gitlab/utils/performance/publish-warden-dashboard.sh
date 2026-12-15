@@ -18,6 +18,8 @@ warden_update_package_url="${WARDEN_INIT_OR_UPDATE_PACKAGE_URL:-https://github.c
 warden_update_package_ref="${WARDEN_INIT_OR_UPDATE_PACKAGE_REF:-}"
 warden_build_script="${WARDEN_PLOTLY_CLOUD_BUILD_SCRIPT:-scripts/build_plotly_cloud_files.py}"
 warden_build_output_dir="${WARDEN_PLOTLY_CLOUD_OUTPUT_DIR:-plotly-cloud-files-v3}"
+project_dir="${CI_PROJECT_DIR:-${PWD}}"
+warden_config_path="${WARDEN_CONFIG_PATH:-${project_dir}/.gitlab/warden/config.yaml}"
 plotly_venv=""
 warden_update_venv=""
 warden_checkout_root=""
@@ -67,6 +69,22 @@ resolve_warden_worktree_path() {
         echo "Missing WARDEN checkout directory: ${warden_worktree_path}" >&2
         exit 1
     fi
+}
+
+copy_warden_config() {
+    local config_path="${warden_config_path}"
+
+    if [[ "${config_path}" != /* ]]; then
+        config_path="${PWD}/${config_path}"
+    fi
+
+    if [[ ! -f "${config_path}" ]]; then
+        echo "Missing WARDEN config file: ${config_path}" >&2
+        exit 1
+    fi
+
+    echo "Copying WARDEN config file from ${config_path}."
+    cp "${config_path}" "${warden_worktree_path}/config.yaml"
 }
 
 install_warden_update_cmd() {
@@ -204,6 +222,7 @@ stage_app() {
 }
 
 resolve_warden_worktree_path
+copy_warden_config
 run_warden_init_or_update
 build_plotly_cloud_files
 stage_app "${app_path}"
