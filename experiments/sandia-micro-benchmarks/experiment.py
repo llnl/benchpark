@@ -74,11 +74,19 @@ class SandiaMicroBenchmarks(
                 self.add_experiment_variable("peers", 8, True)
                 # Sweep a few message sizes in test mode
                 self.add_experiment_variable("message_size", [8, 256, 4096], True, True)
+                # Add new msgrate parameters
+                self.add_experiment_variable("test_pattern", "pre-post", False)
+                self.add_experiment_variable(
+                    "test_pattern_flag", "-t {test_pattern}", False
+                )
+                self.add_experiment_variable("iterations", 100, False)
+                self.add_experiment_variable("message_batches", 64, False)
+                self.add_experiment_variable("cache_size", 67108864, False)  # 64 MiB
+                self.add_experiment_variable(
+                    "memory_budget", 8589934592, False
+                )  # 8 GiB
             else:
-                # Performance mode: scale as configured
-                # Fill nodes in multiples of stencil_size
-                # Calculate ranks per node: floor(resources_per_node / 9) * 9
-                # If resources_per_node < 9, spread across multiple nodes
+                # Performance mode: sweep selected message sizes from 8 B to 2 MiB
                 self.add_experiment_variable("n_nodes", 1, True)
                 self.add_experiment_variable(
                     "n_ranks",
@@ -87,8 +95,21 @@ class SandiaMicroBenchmarks(
                 )
                 # Peers fixed at 8 for 9-point stencil (not scaled)
                 self.add_experiment_variable("peers", 8, False)
-                # Start with small message size for exponential scaling
-                self.add_experiment_variable("message_size", 8, True)
+                # Sweep message sizes: 8 B, 256 B, 4 KiB, 2 MiB
+                self.add_experiment_variable(
+                    "message_size", [8, 256, 4096, 2097152], True, True
+                )
+                # Add new msgrate parameters
+                self.add_experiment_variable("test_pattern", "pre-post", False)
+                self.add_experiment_variable(
+                    "test_pattern_flag", "-t {test_pattern}", False
+                )
+                self.add_experiment_variable("iterations", 100, False)
+                self.add_experiment_variable("message_batches", 64, False)
+                self.add_experiment_variable("cache_size", 67108864, False)  # 64 MiB
+                self.add_experiment_variable(
+                    "memory_budget", 8589934592, False
+                )  # 8 GiB
 
         # msgrate_27pt: 27-point stencil (26 peers) - requires minimum 27 ranks
         elif self.spec.satisfies("workload=msgrate_27pt"):
@@ -108,11 +129,19 @@ class SandiaMicroBenchmarks(
                 self.add_experiment_variable("peers", 26, True)
                 # Sweep a few message sizes in test mode
                 self.add_experiment_variable("message_size", [8, 256, 4096], True, True)
+                # Add new msgrate parameters
+                self.add_experiment_variable("test_pattern", "pre-post", False)
+                self.add_experiment_variable(
+                    "test_pattern_flag", "-t {test_pattern}", False
+                )
+                self.add_experiment_variable("iterations", 100, False)
+                self.add_experiment_variable("message_batches", 64, False)
+                self.add_experiment_variable("cache_size", 67108864, False)  # 64 MiB
+                self.add_experiment_variable(
+                    "memory_budget", 8589934592, False
+                )  # 8 GiB
             else:
-                # Performance mode: scale as configured
-                # Fill nodes in multiples of stencil_size
-                # Calculate ranks per node: floor(resources_per_node / 27) * 27
-                # If resources_per_node < 27, spread across multiple nodes
+                # Performance mode: sweep selected message sizes from 8 B to 2 MiB
                 self.add_experiment_variable("n_nodes", 1, True)
                 self.add_experiment_variable(
                     "n_ranks",
@@ -121,8 +150,21 @@ class SandiaMicroBenchmarks(
                 )
                 # Peers fixed at 26 for 27-point stencil (not scaled)
                 self.add_experiment_variable("peers", 26, False)
-                # Start with small message size for exponential scaling
-                self.add_experiment_variable("message_size", 8, True)
+                # Sweep message sizes: 8 B, 256 B, 4 KiB, 2 MiB
+                self.add_experiment_variable(
+                    "message_size", [8, 256, 4096, 2097152], True, True
+                )
+                # Add new msgrate parameters
+                self.add_experiment_variable("test_pattern", "pre-post", False)
+                self.add_experiment_variable(
+                    "test_pattern_flag", "-t {test_pattern}", False
+                )
+                self.add_experiment_variable("iterations", 100, False)
+                self.add_experiment_variable("message_batches", 64, False)
+                self.add_experiment_variable("cache_size", 67108864, False)  # 64 MiB
+                self.add_experiment_variable(
+                    "memory_budget", 8589934592, False
+                )  # 8 GiB
 
         # RMA multi-threaded test (uses 9-point stencil pattern)
         elif self.spec.satisfies("workload=rma_mt"):
@@ -137,6 +179,15 @@ class SandiaMicroBenchmarks(
             )
             self.add_experiment_variable("peers", 8, True)
             self.add_experiment_variable("message_size", 8, True)
+            # Add new msgrate parameters
+            self.add_experiment_variable("test_pattern", "pre-post", False)
+            self.add_experiment_variable(
+                "test_pattern_flag", "-t {test_pattern}", False
+            )
+            self.add_experiment_variable("iterations", 100, False)
+            self.add_experiment_variable("message_batches", 64, False)
+            self.add_experiment_variable("cache_size", 67108864, False)  # 64 MiB
+            self.add_experiment_variable("memory_budget", 8589934592, False)  # 8 GiB
 
         # Set required problem size variables (msgrate doesn't have traditional problem sizes)
         self.set_required_variables(
