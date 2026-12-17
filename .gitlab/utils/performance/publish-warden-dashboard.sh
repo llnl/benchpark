@@ -221,15 +221,9 @@ stage_app() {
     app_path="${staged_app_root}/app"
 }
 
-resolve_warden_worktree_path
-copy_warden_config
-run_warden_init_or_update
-build_plotly_cloud_files
-stage_app "${app_path}"
-
-if ! command -v "${plotly_cli}" >/dev/null 2>&1; then
+install_plotly_cloud_cli() {
     if [[ "${PLOTLY_CLOUD_INSTALL_CLI:-1}" != "1" ]]; then
-        echo "Plotly Cloud CLI not found. Install dash[cloud], set PLOTLY_CLOUD_CLI, or set PLOTLY_CLOUD_INSTALL_CLI=1." >&2
+        echo "Plotly Cloud CLI not found. Install dash[cloud], set PLOTLY_CLOUD_CLI to a cloud-enabled plotly executable, or set PLOTLY_CLOUD_INSTALL_CLI=1." >&2
         exit 1
     fi
 
@@ -239,8 +233,22 @@ if ! command -v "${plotly_cli}" >/dev/null 2>&1; then
     "${plotly_venv}/bin/python" -m pip install --upgrade pip
     "${plotly_venv}/bin/python" -m pip install "dash[cloud]"
     plotly_cli="${plotly_venv}/bin/plotly"
+}
+
+resolve_warden_worktree_path
+copy_warden_config
+run_warden_init_or_update
+build_plotly_cloud_files
+stage_app "${app_path}"
+
+if ! command -v "${plotly_cli}" >/dev/null 2>&1; then
+    install_plotly_cloud_cli
 else
     plotly_cli="$(command -v "${plotly_cli}")"
+    if ! "${plotly_cli}" app publish --help >/dev/null 2>&1; then
+        echo "Existing plotly CLI at ${plotly_cli} does not include Plotly Cloud support."
+        install_plotly_cloud_cli
+    fi
 fi
 
 publish_args=(app publish)

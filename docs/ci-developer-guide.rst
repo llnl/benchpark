@@ -147,8 +147,9 @@ publishing, the job stages a temporary copy of the WARDEN app and pins that stag
 ``PLOTLY_CLOUD_DASH_REQUIREMENT_PIN`` and ``PLOTLY_CLOUD_DMC_REQUIREMENT_PIN`` only
 when upgrading the dashboard dependency stack. The live Plotly Cloud app must also
 have the runtime environment variable ``REACT_VERSION=19.2.4`` so Dash serves React 19
-in the browser. The job installs ``dash[cloud]`` in a temporary virtual environment if
-the ``plotly`` CLI is not already available.
+in the browser. The GitLab job activates the shared Benchpark virtual environment and
+installs ``dash[cloud]`` there only when ``plotly app publish`` is not already
+available.
 
 When adding a monitored benchmark, update its test matrix and matching
 ``resource_rules_*`` entry.
