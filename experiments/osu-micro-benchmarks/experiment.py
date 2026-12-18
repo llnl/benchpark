@@ -118,10 +118,21 @@ class OsuMicroBenchmarks(
             for pk, pv in num_nodes.items():
                 self.add_experiment_variable(pk, pv, True)
 
+        # With -d alone, the point-to-point and one-sided benchmarks keep
+        # their buffers in host memory; "D D" puts both on the device. The
+        # collectives use device buffers with -d alone and ignore "D D".
+        scalable = any(
+            self.spec.satisfies(f"workload={wl}") for wl in self.scalable_workloads
+        )
+        device_buffers = "" if scalable else " D D"
         if self.spec.satisfies("+rocm"):
-            self.add_experiment_variable("additional_args", " -d rocm", False)
+            self.add_experiment_variable(
+                "additional_args", " -d rocm" + device_buffers, False
+            )
         if self.spec.satisfies("+cuda"):
-            self.add_experiment_variable("additional_args", " -d cuda", False)
+            self.add_experiment_variable(
+                "additional_args", " -d cuda" + device_buffers, False
+            )
 
         use_gpus = self.spec.satisfies("+cuda") or self.spec.satisfies("+rocm")
         resource_var = "n_gpus" if use_gpus else "n_ranks"
