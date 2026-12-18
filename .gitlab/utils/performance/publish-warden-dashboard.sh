@@ -235,21 +235,33 @@ install_plotly_cloud_cli() {
     plotly_cli="${plotly_venv}/bin/plotly"
 }
 
-resolve_warden_worktree_path
-copy_warden_config
-run_warden_init_or_update
-build_plotly_cloud_files
-stage_app "${app_path}"
+resolve_plotly_cloud_cli() {
+    local resolved_cli
 
-if ! command -v "${plotly_cli}" >/dev/null 2>&1; then
-    install_plotly_cloud_cli
-else
-    plotly_cli="$(command -v "${plotly_cli}")"
+    if [[ "${plotly_cli}" == */* ]]; then
+        if [[ ! -x "${plotly_cli}" ]]; then
+            install_plotly_cloud_cli
+            return
+        fi
+        resolved_cli="${plotly_cli}"
+    elif ! resolved_cli="$(command -v "${plotly_cli}")"; then
+        install_plotly_cloud_cli
+        return
+    fi
+
+    plotly_cli="${resolved_cli}"
     if ! "${plotly_cli}" app publish --help >/dev/null 2>&1; then
         echo "Existing plotly CLI at ${plotly_cli} does not include Plotly Cloud support."
         install_plotly_cloud_cli
     fi
-fi
+}
+
+resolve_warden_worktree_path
+copy_warden_config
+resolve_plotly_cloud_cli
+run_warden_init_or_update
+build_plotly_cloud_files
+stage_app "${app_path}"
 
 publish_args=(app publish)
 

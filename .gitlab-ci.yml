@@ -157,14 +157,15 @@ publish_warden_dashboard:
           echo "No new performance metadata was pushed; skipping WARDEN dashboard publish."
           exit 0
       fi
-    - . /usr/workspace/benchpark-dev/benchpark-venv/$SYS_TYPE/bin/activate
     - |
+      . /usr/workspace/benchpark-dev/benchpark-venv/$SYS_TYPE/bin/activate
       if ! plotly app publish --help >/dev/null 2>&1; then
           python -m pip install "dash[cloud]"
           hash -r
       fi
-      plotly app publish --help >/dev/null
-    - bash .gitlab/utils/performance/publish-warden-dashboard.sh
+      plotly_cli_path="$(command -v plotly)"
+      "${plotly_cli_path}" app publish --help >/dev/null
+      PLOTLY_CLOUD_CLI="${plotly_cli_path}" bash .gitlab/utils/performance/publish-warden-dashboard.sh
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: on_success
