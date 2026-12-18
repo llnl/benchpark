@@ -94,11 +94,13 @@ class RikenGh200(System):
             )
         else:
             if str(self.cuda_version).split(".")[0] == "12":
-                if str(self.cuda_flag) == "False" and str(pnt) == "system":
-                    print("\n CUDA 12 series has been deleted by the administrator.")
-                    print(" Changing to cuda@13.0 and continuing the process.\n")
                 if str(self.cuda_flag) == "False":
                     self.cuda_version = "13.0"
+                    if str(pnt) == "system":
+                        print(
+                            "\n CUDA 12 series has been deleted by the administrator."
+                        )
+                        print(" Changing to cuda@13.0 and continuing the process.\n")
         self.scheduler = "slurm"
 
         attrs = self.id_to_resources.get("gh200")
