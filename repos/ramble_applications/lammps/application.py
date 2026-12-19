@@ -94,7 +94,7 @@ class Lammps(ExecutableApplication):
     exec_path = os.path.join("{lammps_path}", "bin", "lmp")
     executable(
         "execute",
-        f"{exec_path}" + " -i input.txt {lammps_vars}",
+        f"{exec_path}" + " -i input.txt",
         use_mpi=True,
     )
 
@@ -166,13 +166,6 @@ class Lammps(ExecutableApplication):
         workloads=["lj", "eam", "chain", "chute", "rhodo"],
     )
 
-    workload_variable(
-        "lammps_vars",
-        default="",
-        description="Additional execution flags for lammps",
-        workloads=["lj", "eam", "chain", "chute", "rhodo"],
-    )
-
     intel_wl_names = [
         "airebo",
         "dpd",
@@ -240,13 +233,6 @@ class Lammps(ExecutableApplication):
             workloads=[workload_name],
         )
 
-        workload_variable(
-            "lammps_vars",
-            default="",
-            description="Additional execution flags for lammps",
-            workloads=[workload_name],
-        )
-
     intel_test_path = os.path.join(
         "{lammps}/src", "examples", "reaxff", "HNS"
     )
@@ -277,12 +263,6 @@ class Lammps(ExecutableApplication):
         description="Path to input directory for hns-reaxff workload",
         workloads=["hns-reaxff"],
     )
-    workload_variable(
-        "lammps_vars",
-        default="",
-        description="Additional execution flags for lammps",
-        workloads=["hns-reaxff"],
-    )
 
     executable(
         "copy",
@@ -295,7 +275,7 @@ class Lammps(ExecutableApplication):
         + ' -sf kk -k on {kokkos_mode} -pk kokkos {kokkos_gpu_aware}'
         + ' neigh half {kokkos_comm} newton on'
         + ' -i "{experiment_run_dir}/in.pace.tmp"'
-        + ' -var Lprime "{Lprime}" -var nscale "{nscale}" {lammps_vars}',
+        + ' -var Lprime "{Lprime}" -var nscale "{nscale}"',
         use_mpi=True,
     )
 
@@ -343,13 +323,6 @@ class Lammps(ExecutableApplication):
         "kokkos_comm",
         default="comm host",
         description="Performs communication packing/unpacking on the CPU/GPU (host/device)",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "lammps_vars",
-        default="",
-        description="Additional execution flags for lammps",
         workloads=["pace"],
     )
 
