@@ -3,6 +3,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import sys
+
 from packaging.version import Version
 
 from benchpark.cudasystem import CudaSystem
@@ -26,7 +28,7 @@ class RikenDgx(System):
             "sys_gpus_per_node": 1,
             "sys_mem_per_node_GB": 128,
             "system_site": "rccs",
-            "queue": "ng-dgx-3h",
+            "queue": "ng-dgx-s",
             "hardware_key": str(hardware_descriptions)
             + "/NVIDIA-cortex-GB10-Ethernet/hardware_description.yaml",
         },
@@ -39,33 +41,75 @@ class RikenDgx(System):
         description="Which compiler to use",
     )
     variant(
+        "gcc",
+        default="13.3",
+        values=("13.3", "14.3", "15.2"),
+        description="GCC version",
+    )
+    variant(
         "cuda",
-        default="12.9",
-        values=("12.3", "12.4", "12.5", "12.6", "12.8", "12.9", "13.0", "13.1", "13.2"),
+        default="13.2",
+        values=("13.2", "13.0", "12.9", "12.6", "12.4"),
         description="CUDA version",
     )
     variant(
+        "cuda12",
+        default=False,
+        values=(True, False),
+        description="CUDA 12 series, ON/OFF",
+    )
+    variant(
         "nvhpc",
-        default="25.7",
-        values=("26.3", "25.9", "25.7", "24.9", "24.3"),
+        default="26.9",
+        values=("26.9", "26.5", "26.3", "25.9", "25.7", "24.3"),
         description="NVHPC version",
     )
     variant(
-        "gtl",
+        "nvhpc25",
         default=False,
         values=(True, False),
-        description="Use GTL-enabled MPI",
+        description="NVHPC 24 series, ON/OFF",
+    )
+    variant(
+        "bank",
+        default="none",
+        description="Submit a job to a specific named bank",
     )
 
     def __init__(self, spec):
         super().__init__(spec)
         self.programming_models = [CudaSystem(), OpenMPCPUOnlySystem()]
+        self.gcc_version = Version(self.spec.variants["gcc"][0])
         self.cuda_version = Version(self.spec.variants["cuda"][0])
-        self.gtl_flag = self.spec.variants["gtl"][0]
+        self.cuda_flag = self.spec.variants["cuda12"][0]
         self.nvhpc_version = Version(self.spec.variants["nvhpc"][0])
-        self.nvhpc_version = "26.3"
-        if str(self.nvhpc_version) == "26.3":
-            self.cuda_version = "13.1"
+        self.nvhpc_flag = self.spec.variants["nvhpc25"][0]
+        pnt = sys.argv[1]
+        nvhpc_cuda_version = {
+            "26.9": "13.3",
+            "26.5": "13.2",
+            "26.3": "13.1",
+            "25.9": "13.0",
+            "25.7": "12.9",
+            "24.3": "12.3",
+        }
+        if self.spec.satisfies("compiler=nvhpc"):
+            if str(self.nvhpc_version).split(".")[0] != "26":
+                if str(self.nvhpc_flag) == "False" and str(pnt) == "system":
+                    print("\n NVHPC@26.9 or 26.5 or 26.3 available.")
+                    print(" Changing to nvhpc@26.3 and continuing the process.\n")
+                if str(self.nvhpc_flag) == "False":
+                    self.nvhpc_version = "26.3"
+            self.cuda_version = nvhpc_cuda_version.get(
+                str(self.nvhpc_version), self.cuda_version
+            )
+        else:
+            if str(self.cuda_version).split(".")[0] == "12":
+                if str(self.cuda_flag) == "False" and str(pnt) == "system":
+                    print("\n CUDA 12 series has been deleted by the administrator.")
+                    print(" Changing to cuda@13.0 and continuing the process.\n")
+                if str(self.cuda_flag) == "False":
+                    self.cuda_version = "13.0"
         self.scheduler = "slurm"
 
         attrs = self.id_to_resources.get("dgx")
@@ -77,11 +121,11 @@ class RikenDgx(System):
             "packages": {
                 "all": {
                     "providers": {
-                        "mpi": ["fujitsu-mpi", "openmpi", "mpich"],
-                        "blas": ["fujitsu-ssl2", "openblas"],
-                        "lapack": ["fujitsu-ssl2", "openblas"],
-                        "scalapack": ["fujitsu-ssl2", "netlib-scalapack"],
-                        "fftw-api": ["fujitsu-fftw", "fftw", "rist-fftw"],
+                        "mpi": ["openmpi"],
+                        "blas": ["openblas"],
+                        "lapack": ["openblas"],
+                        "scalapack": ["netlib-scalapack"],
+                        "fftw-api": ["fftw"],
                     },
                     "permissions": {"write": "group"},
                 },
@@ -213,19 +257,27 @@ class RikenDgx(System):
                         }
                     ]
                 },
-                "libtool": {
+                "libevent": {
                     "externals": [
                         {
-                            "spec": "libtool@2.4.7",
-                            "prefix": "/usr",
+                            "spec": "libevent@2.1.12",
+                            "prefix": "/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/libevent-2.1.12",
                         }
                     ]
                 },
                 "libiconv": {
                     "externals": [
                         {
-                            "spec": "libiconv@2.39",
-                            "prefix": "/usr",
+                            "spec": "libiconv@1.18",
+                            "prefix": "/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/libiconv-1.18",
+                        }
+                    ]
+                },
+                "libtool": {
+                    "externals": [
+                        {
+                            "spec": "libtool@2.4.7",
+                            "prefix": "/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/libtool-2.4.7",
                         }
                     ]
                 },
@@ -327,20 +379,53 @@ class RikenDgx(System):
                 },
             }
         }
+        if self.spec.satisfies("compiler=gcc") or self.spec.satisfies("compiler=cuda"):
+            ompi_version = "4.1.8"
+        else:
+            ompi_dir = "ompi"
+            if str(self.nvhpc_version) == "26.5" or str(self.nvhpc_version) == "26.9":
+                ompi_version = "4.1.9"
+                ompi_dir = "ompi4"
+            if str(self.nvhpc_version) == "26.3" or str(self.nvhpc_version) == "25.9":
+                ompi_version = "4.1.9"
+            if str(self.nvhpc_version) == "25.7" or str(self.nvhpc_version) == "24.3":
+                ompi_version = "4.1.7"
+
         if self.spec.satisfies("compiler=nvhpc"):
+            if str(self.nvhpc_version).split(".")[0] == "26":
+                selections["packages"] |= {
+                    "openmpi": {
+                        "externals": [
+                            {
+                                "spec": f"openmpi@{ompi_version}",
+                                "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/comm_libs/{self.cuda_version}/hpcx/latest/{ompi_dir}",
+                            },
+                        ],
+                    },
+                }
+            else:
+                selections["packages"] |= {
+                    "openmpi": {
+                        "externals": [
+                            {
+                                "spec": f"openmpi@{ompi_version}",
+                                "prefix": f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/nvhpc-{self.nvhpc_version}/Linux_aarch64/{self.nvhpc_version}/comm_libs/{self.cuda_version}/hpcx/latest/ompi",
+                            },
+                        ],
+                    },
+                }
+        else:
             selections["packages"] |= {
                 "openmpi": {
                     "externals": [
                         {
-                            "spec": "openmpi@4.1.9",
-                            "prefix": "/opt/nvidia/hpc_sdk/Linux_aarch64/26.3/comm_libs/13.1/hpcx/hpcx-2.25.1/ompi",
-                            "extra_attributes": {
-                                "ldflags": "-L/opt/nvidia/hpc_sdk/Linux_aarch64/26.3/comm_libs/13.1/hpcx/hpcx-2.25.1/ompi -lmpi"
-                            },
+                            "spec": f"openmpi@{ompi_version}",
+                            "prefix": "/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/openmpi-4.1.8",
                         },
                     ],
                 },
             }
+
         if not self.spec.satisfies("compiler=cuda"):
             selections["packages"] |= self.cuda_config()["packages"]
 
@@ -349,142 +434,192 @@ class RikenDgx(System):
     def cuda_config(self):
         cuda_version = self.cuda_version
         if self.spec.satisfies("compiler=nvhpc"):
+            if str(self.nvhpc_version).split(".")[0] == "26":
+                return {
+                    "packages": {
+                        "cuda": {
+                            "externals": [
+                                {
+                                    "spec": f"cuda@{cuda_version}",
+                                    "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/cuda/{cuda_version}",
+                                }
+                            ],
+                        },
+                    }
+                }
+            else:
+                return {
+                    "packages": {
+                        "cuda": {
+                            "externals": [
+                                {
+                                    "spec": f"cuda@{cuda_version}",
+                                    "prefix": f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/nvhpc-{self.nvhpc_version}/Linux_aarch64/{self.nvhpc_version}/cuda/{cuda_version}",
+                                }
+                            ],
+                        },
+                    }
+                }
+        else:
             return {
                 "packages": {
                     "cuda": {
                         "externals": [
                             {
-                                "spec": f"cuda@{cuda_version}",
-                                "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/cuda/{cuda_version}",
-                                "modules": [
-                                    "system/ng-dgx",
-                                    f"nvhpc/{self.nvhpc_version}",
-                                ],
-                            }
+                                "spec": f"cuda@{self.cuda_version}",
+                                "prefix": f"/usr/local/cuda-{self.cuda_version}",
+                            },
                         ],
-                        "buildable": True,
-                    },
-                    "curand": {
-                        "externals": [
-                            {
-                                "spec": f"curand@{cuda_version}",
-                                "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/math_libs/{cuda_version}",
-                            }
-                        ],
-                        "buildable": False,
-                    },
-                    "cusparse": {
-                        "externals": [
-                            {
-                                "spec": f"cusparse@{cuda_version}",
-                                "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/math_libs/{cuda_version}",
-                            }
-                        ],
-                        "buildable": False,
-                    },
-                    "cublas": {
-                        "externals": [
-                            {
-                                "spec": f"cublas@{cuda_version}",
-                                "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/math_libs/{cuda_version}",
-                            }
-                        ],
-                        "buildable": False,
-                    },
-                    "cusolver": {
-                        "externals": [
-                            {
-                                "spec": f"cusolver@{cuda_version}",
-                                "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/math_libs/{cuda_version}",
-                            }
-                        ],
-                        "buildable": False,
-                    },
-                    "cufft": {
-                        "externals": [
-                            {
-                                "spec": f"cufft@{cuda_version}",
-                                "prefix": f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/math_libs/{cuda_version}",
-                            }
-                        ],
-                        "buildable": False,
-                    },
-                    "openmpi": {
-                        "buildable": True,
-                        "version": ["4.1.7"],
-                        "variants": "+cuda+cxx cuda_arch=100 fabrics=ucx schedulers=slurm",
                     },
                 }
             }
-        if str(self.cuda_version) != "13.0" and str(self.cuda_version) != "13.2":
-            self.cuda_version = 13.2
-        return {
-            "packages": {
-                "cuda": {
-                    "externals": [
-                        {
-                            "spec": f"cuda@{self.cuda_version}",
-                            "prefix": f"/usr/local/cuda-{self.cuda_version}",
-                        },
-                    ],
-                },
-            }
-        }
 
     def compute_compilers_section(self):
-        gcc_cfg = compiler_section_for(
-            "gcc",
-            [
-                compiler_def(
-                    "gcc@13.3.0 languages:=c,c++,fortran",
-                    "/usr/",
-                    {"c": "gcc", "cxx": "g++", "fortran": "gfortran"},
-                )
-            ],
-        )
-        if self.spec.satisfies("compiler=cuda"):
-            if str(self.cuda_version) != "13.0" and str(self.cuda_version) != "13.2":
-                print("--- Change Notice ---")
-                print(
-                    " The CUDA version has been changed to 13.2 (Restrictions in DGX)"
-                )
-                self.cuda_version = 13.2
-            cuda_cfg = compiler_section_for(
-                "cuda",
+        gcc_version = self.gcc_version
+        if str(self.gcc_version).split(".")[0] == "13":
+            gcc_cfg = compiler_section_for(
+                "gcc",
                 [
                     compiler_def(
-                        f"cuda@{self.cuda_version}",
-                        f"/usr/local/cuda-{self.cuda_version}",
-                        {"c": "nvcc", "cxx": "nvcc"},
+                        "gcc@13.3.0 languages:=c,c++,fortran",
+                        "/usr/",
+                        {"c": "gcc", "cxx": "g++", "fortran": "gfortran"},
                     )
                 ],
             )
+        else:
+            if str(self.gcc_version) == "14.3":
+                gcc_version = "14.3.0"
+            if str(self.gcc_version) == "15.2":
+                gcc_version = "15.2.0"
+            gcc_cfg = compiler_section_for(
+                "gcc",
+                [
+                    compiler_def(
+                        f"gcc@{gcc_version} languages:=c,c++,fortran",
+                        f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/gcc-{gcc_version}",
+                        {"c": "gcc", "cxx": "g++", "fortran": "gfortran"},
+                    )
+                ],
+            )
+        if self.spec.satisfies("compiler=cuda"):
+            if str(self.cuda_version).split(".")[0] == "12":
+                if str(self.cuda_version) == "12.9":
+                    cuda_version = "12.9.1"
+                if str(self.cuda_version) == "12.6":
+                    cuda_version = "12.6.3"
+                if str(self.cuda_version) == "12.4":
+                    cuda_version = "12.4.1"
+                cuda_cfg = compiler_section_for(
+                    "cuda",
+                    [
+                        compiler_def(
+                            f"cuda@{cuda_version}",
+                            f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/cuda-{cuda_version}",
+                            {"c": "nvcc", "cxx": "nvcc"},
+                        )
+                    ],
+                )
+            else:
+                cuda_cfg = compiler_section_for(
+                    "cuda",
+                    [
+                        compiler_def(
+                            f"cuda@{self.cuda_version}",
+                            f"/usr/local/cuda-{self.cuda_version}",
+                            {"c": "nvcc", "cxx": "nvcc"},
+                        )
+                    ],
+                )
             return merge_dicts(cuda_cfg, gcc_cfg)
         if self.spec.satisfies("compiler=nvhpc"):
-            return compiler_section_for(
-                "nvhpc",
-                [
-                    compiler_def(
-                        f"nvhpc@{self.nvhpc_version}",
-                        f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/compilers",
-                        {"c": "nvc", "cxx": "nvc++", "fortran": "nvfortran"},
-                        extra_rpaths=[
-                            f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/math_libs/lib64",
-                        ],
-                        modules=[
-                            "system/ng-dgx",
-                            f"nvhpc/{self.nvhpc_version}",
-                        ],
-                    )
-                ],
-            )
+            if str(self.nvhpc_version).split(".")[0] == "26":
+                return compiler_section_for(
+                    "nvhpc",
+                    [
+                        compiler_def(
+                            f"nvhpc@{self.nvhpc_version}",
+                            # The SDK root, not .../compilers. spack's nvhpc
+                            # package appends Linux_<arch>/<version>/compilers
+                            # when locating libblas and liblapack, so a deeper
+                            # prefix resolves to a path that does not exist and
+                            # dependents receive an empty library list. The
+                            # compiler drivers are given as absolute paths,
+                            # since compiler_def joins bare names to the prefix.
+                            "/opt/nvidia/hpc_sdk",
+                            {
+                                lang: f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/compilers/bin/{exe}"
+                                for lang, exe in (
+                                    ("c", "nvc"),
+                                    ("cxx", "nvc++"),
+                                    ("fortran", "nvfortran"),
+                                )
+                            },
+                            extra_rpaths=[
+                                f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}/math_libs/lib64",
+                            ],
+                        )
+                    ],
+                )
+            else:
+                return compiler_section_for(
+                    "nvhpc",
+                    [
+                        compiler_def(
+                            f"nvhpc@{self.nvhpc_version}",
+                            f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/nvhpc-{self.nvhpc_version}",
+                            {
+                                lang: f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/nvhpc-{self.nvhpc_version}/Linux_aarch64/{self.nvhpc_version}/compilers/bin/{exe}"
+                                for lang, exe in (
+                                    ("c", "nvc"),
+                                    ("cxx", "nvc++"),
+                                    ("fortran", "nvfortran"),
+                                )
+                            },
+                            extra_rpaths=[
+                                f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925/nvhpc-{self.nvhpc_version}/Linux_aarch64/{self.nvhpc_version}/math_libs/lib64",
+                            ],
+                        )
+                    ],
+                )
         return gcc_cfg
 
     def system_specific_variables(self):
+        ompi_dir = "ompi"
+        if str(self.nvhpc_version) == "26.5" or str(self.nvhpc_version) == "26.9":
+            ompi_dir = "ompi4"
+        pre_exec = "export SLURM_MPI_TYPE=pmix"
+        if self.spec.satisfies("compiler=nvhpc"):
+            if str(self.nvhpc_version) != "26.5" and str(self.nvhpc_version) != "26.9":
+                pre_exec += ";export OMPI_MCA_coll=^hcoll"
+            if str(self.nvhpc_version).split(".")[0] == "26":
+                libdirs = [
+                    f"/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}"
+                    f"/comm_libs/{self.cuda_version}/hpcx/latest/{d}/lib"
+                    for d in (f"{ompi_dir}", "ucx", "ucc", "hcoll", "sharp")
+                ]
+                pre_exec += (
+                    f"; export OPAL_PREFIX=/opt/nvidia/hpc_sdk/Linux_aarch64/{self.nvhpc_version}"
+                    f"/comm_libs/{self.cuda_version}/hpcx/latest/{ompi_dir}"
+                    f"; export LD_LIBRARY_PATH={':'.join(libdirs)}:$LD_LIBRARY_PATH"
+                )
+            else:
+                libdirs = [
+                    f"/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925"
+                    f"/nvhpc-{self.nvhpc_version}/Linux_aarch64/{self.nvhpc_version}"
+                    f"/comm_libs/{self.cuda_version}/hpcx/latest/{d}/lib"
+                    for d in (f"{ompi_dir}", "ucx", "ucc", "hcoll", "sharp")
+                ]
+                pre_exec += (
+                    f"; export OPAL_PREFIX=/lvs0/rccs-nghpcadu/share/spack/opt/spack/cortex_x925"
+                    f"/nvhpc-{self.nvhpc_version}/Linux_aarch64/{self.nvhpc_version}"
+                    f"/comm_libs/{self.cuda_version}/hpcx/latest/{ompi_dir}"
+                    f"; export LD_LIBRARY_PATH={':'.join(libdirs)}:$LD_LIBRARY_PATH"
+                )
         return {
-            "cuda_arch": "100",
-            "queue": "ng-dgx-3h",
-            "pre_exec_cmds": "export SLURM_MPI_TYPE=pmix",
+            "cuda_arch": "121",
+            "queue": "ng-dgx-s",
+            "pre_exec_cmds": pre_exec,
         }
 
     def compute_software_section(self):
