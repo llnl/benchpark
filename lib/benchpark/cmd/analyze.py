@@ -24,8 +24,8 @@ import thicket as th
 from packaging.version import Version
 from tqdm import tqdm
 
-min_hatchet = "2025.2.0"
-min_thicket = "2026.1.0"
+min_hatchet = "2026.3.0"
+min_thicket = "2026.2.0"
 
 hatchet_v = version("llnl-hatchet")
 thicket_v = version("llnl-thicket")
