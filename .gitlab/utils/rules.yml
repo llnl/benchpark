@@ -18,6 +18,10 @@
           - modifiers/**/*
           - var/**/*
           - lib/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths: *run_test_change_paths
       when: on_success
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
       changes: *run_test_change_paths
@@ -54,6 +58,10 @@
           - modifiers/**/*
           - var/**/*
           - lib/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths: *resource_dane_change_paths
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
       changes: *resource_dane_change_paths
 .resource_rules_matrix:
@@ -86,6 +94,10 @@
           - modifiers/**/*
           - var/**/*
           - lib/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths: *resource_matrix_change_paths
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
       changes: *resource_matrix_change_paths
 .resource_rules_tioga:
@@ -115,6 +127,10 @@
           - modifiers/**/*
           - var/**/*
           - lib/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths: *resource_tioga_change_paths
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
       changes: *resource_tioga_change_paths
 .resource_rules_tuolumne:
@@ -148,6 +164,10 @@
           - modifiers/**/*
           - var/**/*
           - lib/**/*
+      when: never
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      changes:
+        paths: *resource_tuolumne_change_paths
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == "develop"
       changes: *resource_tuolumne_change_paths
 .nightly_rules:

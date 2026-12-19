@@ -12,6 +12,7 @@ import subprocess
 import sys
 from pprint import pprint
 
+import llnl.util.tty.color as color
 import yaml
 from deepdiff import DeepDiff
 
