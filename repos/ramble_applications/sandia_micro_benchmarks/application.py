@@ -194,17 +194,22 @@ class SandiaMicroBenchmarks(ExecutableApplication):
     )
 
     # Figures of merit for msgrate workloads
-    # Machine-readable output format (with -o or without labels):
-    # Format: <ranks> <peers> <iters> <warmup> <size> <cache> <mode> <single> <pair> <pre-post> <all-start>
-    # With -t flag (single test): <ranks> <peers> <iters> <warmup> <size> <cache> <mode> <value>
+    # Human-readable labeled output format (without -o flag):
+    # Format:
+    #   job size:   9
+    #   npeers:     8
+    #   ...
+    #   single-direction: 1234567.89
+    #   pair-based: 2345678.90
+    #   pre-post: 3456789.01
+    #   all-start: 4567890.12
     #
-    # We'll extract the last value on the line as pre_post (most common case with -t pre-post)
-    # For all patterns, the last 4 values are: single_dir pair_based pre_post all_start
+    # With -t flag (single test pattern), only one pattern line appears
 
     figure_of_merit(
         'msgrate_single_direction',
         log_file='{experiment_run_dir}/{experiment_name}.out',
-        fom_regex=r'^\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+(?P<single_dir>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s*$',
+        fom_regex=r'^\s*single-direction:\s*(?P<single_dir>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)',
         group_name='single_dir',
         units='msgs/sec',
         workloads=['msgrate_9pt', 'msgrate_27pt', 'rma_mt']
@@ -213,7 +218,7 @@ class SandiaMicroBenchmarks(ExecutableApplication):
     figure_of_merit(
         'msgrate_pair_based',
         log_file='{experiment_run_dir}/{experiment_name}.out',
-        fom_regex=r'^\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+(?P<pair_based>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s*$',
+        fom_regex=r'^\s*pair-based:\s*(?P<pair_based>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)',
         group_name='pair_based',
         units='msgs/sec',
         workloads=['msgrate_9pt', 'msgrate_27pt', 'rma_mt']
@@ -222,7 +227,7 @@ class SandiaMicroBenchmarks(ExecutableApplication):
     figure_of_merit(
         'msgrate_pre_post',
         log_file='{experiment_run_dir}/{experiment_name}.out',
-        fom_regex=r'^\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+(?:[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+)?(?P<pre_post>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)(?:\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)?\s*$',
+        fom_regex=r'^\s*pre-post:\s*(?P<pre_post>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)',
         group_name='pre_post',
         units='msgs/sec',
         workloads=['msgrate_9pt', 'msgrate_27pt', 'rma_mt']
@@ -231,17 +236,17 @@ class SandiaMicroBenchmarks(ExecutableApplication):
     figure_of_merit(
         'msgrate_all_start',
         log_file='{experiment_run_dir}/{experiment_name}.out',
-        fom_regex=r'^\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?\s+(?P<all_start>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)\s*$',
+        fom_regex=r'^\s*all-start:\s*(?P<all_start>[0-9]+\.?[0-9]*(?:[eE][+-]?[0-9]+)?)',
         group_name='all_start',
         units='msgs/sec',
         workloads=['msgrate_9pt', 'msgrate_27pt', 'rma_mt']
     )
 
-    # Success criteria: ensure the benchmark completed (machine-readable output)
-    # Matches the numeric output line
+    # Success criteria: ensure the benchmark completed (labeled output)
+    # Matches any test pattern result line (single-direction, pair-based, pre-post, or all-start)
     success_criteria(
         'completed',
         mode='string',
-        match=r'^\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+\d+\s+[0-9]+\.[0-9]',
+        match=r'^\s*(?:single-direction|pair-based|pre-post|all-start):\s*[0-9]+\.?[0-9]*',
         file='{experiment_run_dir}/{experiment_name}.out'
     )
