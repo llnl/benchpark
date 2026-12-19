@@ -168,84 +168,130 @@ class Phloem(ExecutableApplication):
 
     # ========== COM FOMs (Phloem com benchmark format) ==========
     # COM summary lines format: "# Summary  :  min/mean/max =  X.XXX / Y.YYY / Z.ZZZ"
+    # Apply to both individual com workloads and com_bundled
+
     # Bidirectional Test Results (bandwidth)
     figure_of_merit('com_Bidirectional_min',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Bidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*(?P<bidir_min>[0-9]+\.?[0-9]*)',
-                    group_name='bidir_min', units='MB/s')
+                    fom_regex=r'#Bidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*(?P<bidir_min>[0-9]+\.?[0-9]*)',
+                    group_name='bidir_min', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_Bidirectional_mean',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Bidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidir_mean>[0-9]+\.?[0-9]*)',
-                    group_name='bidir_mean', units='MB/s')
+                    fom_regex=r'#Bidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidir_mean>[0-9]+\.?[0-9]*)',
+                    group_name='bidir_mean', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_Bidirectional_max',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Bidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidir_max>[0-9]+\.?[0-9]*)',
-                    group_name='bidir_max', units='MB/s')
+                    fom_regex=r'#Bidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidir_max>[0-9]+\.?[0-9]*)',
+                    group_name='bidir_max', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     # Latency Test Results
     figure_of_merit('com_Latency_min',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Latency[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*(?P<lat_min>[0-9]+\.?[0-9]*)',
-                    group_name='lat_min', units='usec')
+                    fom_regex=r'#Latency[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*(?P<lat_min>[0-9]+\.?[0-9]*)',
+                    group_name='lat_min', units='usec',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_Latency_mean',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Latency[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<lat_mean>[0-9]+\.?[0-9]*)',
-                    group_name='lat_mean', units='usec')
+                    fom_regex=r'#Latency[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<lat_mean>[0-9]+\.?[0-9]*)',
+                    group_name='lat_mean', units='usec',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_Latency_max',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Latency[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<lat_max>[0-9]+\.?[0-9]*)',
-                    group_name='lat_max', units='usec')
+                    fom_regex=r'#Latency[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<lat_max>[0-9]+\.?[0-9]*)',
+                    group_name='lat_max', units='usec',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     # BidirAsync Test Results
     figure_of_merit('com_BidirAsync_min',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#BidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*(?P<bidirasync_min>[0-9]+\.?[0-9]*)',
-                    group_name='bidirasync_min', units='MB/s')
+                    fom_regex=r'#BidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*(?P<bidirasync_min>[0-9]+\.?[0-9]*)',
+                    group_name='bidirasync_min', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_BidirAsync_mean',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#BidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidirasync_mean>[0-9]+\.?[0-9]*)',
-                    group_name='bidirasync_mean', units='MB/s')
+                    fom_regex=r'#BidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidirasync_mean>[0-9]+\.?[0-9]*)',
+                    group_name='bidirasync_mean', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_BidirAsync_max',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#BidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidirasync_max>[0-9]+\.?[0-9]*)',
-                    group_name='bidirasync_max', units='MB/s')
+                    fom_regex=r'#BidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<bidirasync_max>[0-9]+\.?[0-9]*)',
+                    group_name='bidirasync_max', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     # Unidirectional Test Results
     figure_of_merit('com_Unidirectional_min',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Unidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*(?P<unidir_min>[0-9]+\.?[0-9]*)',
-                    group_name='unidir_min', units='MB/s')
+                    fom_regex=r'#Unidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*(?P<unidir_min>[0-9]+\.?[0-9]*)',
+                    group_name='unidir_min', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_Unidirectional_mean',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Unidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidir_mean>[0-9]+\.?[0-9]*)',
-                    group_name='unidir_mean', units='MB/s')
+                    fom_regex=r'#Unidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidir_mean>[0-9]+\.?[0-9]*)',
+                    group_name='unidir_mean', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_Unidirectional_max',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#Unidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidir_max>[0-9]+\.?[0-9]*)',
-                    group_name='unidir_max', units='MB/s')
+                    fom_regex=r'#Unidirectional[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidir_max>[0-9]+\.?[0-9]*)',
+                    group_name='unidir_max', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     # UnidirAsync Test Results
     figure_of_merit('com_UnidirAsync_min',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#UnidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*(?P<unidirasync_min>[0-9]+\.?[0-9]*)',
-                    group_name='unidirasync_min', units='MB/s')
+                    fom_regex=r'#UnidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*(?P<unidirasync_min>[0-9]+\.?[0-9]*)',
+                    group_name='unidirasync_min', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_UnidirAsync_mean',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#UnidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidirasync_mean>[0-9]+\.?[0-9]*)',
-                    group_name='unidirasync_mean', units='MB/s')
+                    fom_regex=r'#UnidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidirasync_mean>[0-9]+\.?[0-9]*)',
+                    group_name='unidirasync_mean', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
 
     figure_of_merit('com_UnidirAsync_max',
                     log_file='{experiment_run_dir}/{experiment_name}.out',
-                    fom_regex=r'#UnidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s*min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidirasync_max>[0-9]+\.?[0-9]*)',
-                    group_name='unidirasync_max', units='MB/s')
+                    fom_regex=r'#UnidirAsync[^\n]*\n(?:.*\n)*?# Summary\s*:\s+min/mean/max\s*=\s*[0-9]+\.?[0-9]*\s*/\s*[0-9]+\.?[0-9]*\s*/\s*(?P<unidirasync_max>[0-9]+\.?[0-9]*)',
+                    group_name='unidirasync_max', units='MB/s',
+                    workloads=['com_Latency', 'com_Bidirectional', 'com_BidirAsync', 'com_Unidirectional', 'com_UnidirAsync', 'com_bundled'])
+
+    # ========== Bundled mpiBench FOMs (phloem v2.0.0 format) ==========
+    # Format: TestName\tBytes:\t<bytes>\tIters:\t<iters>\tAvg:\t<avg>\tMin:\t<min>\tMax:\t<max>\tComm: <comm>\tRanks: <ranks>
+    # This format applies to mpiBench_bundled workload only
+    figure_of_merit_context('Message Size: {msgsize}',
+                            regex=r'^(?P<test_name>\S+)\s+Bytes:\s+(?P<msgsize>\d+)',
+                            output_format='{msgsize} bytes',
+                            workloads=['mpiBench_bundled'])
+
+    figure_of_merit('Avg Latency',
+                    log_file='{experiment_run_dir}/{experiment_name}.out',
+                    fom_regex=r'^\S+\s+Bytes:\s+\d+\s+Iters:\s+\d+\s+Avg:\s+(?P<avg_lat>[0-9]+\.?[0-9]*)',
+                    group_name='avg_lat', units='us',
+                    contexts=['Message Size: {msgsize}'],
+                    workloads=['mpiBench_bundled'])
+
+    figure_of_merit('Min Latency',
+                    log_file='{experiment_run_dir}/{experiment_name}.out',
+                    fom_regex=r'^\S+\s+Bytes:\s+\d+\s+Iters:\s+\d+\s+Avg:\s+[0-9]+\.?[0-9]*\s+Min:\s+(?P<min_lat>[0-9]+\.?[0-9]*)',
+                    group_name='min_lat', units='us',
+                    contexts=['Message Size: {msgsize}'],
+                    workloads=['mpiBench_bundled'])
+
+    figure_of_merit('Max Latency',
+                    log_file='{experiment_run_dir}/{experiment_name}.out',
+                    fom_regex=r'^\S+\s+Bytes:\s+\d+\s+Iters:\s+\d+\s+Avg:\s+[0-9]+\.?[0-9]*\s+Min:\s+[0-9]+\.?[0-9]*\s+Max:\s+(?P<max_lat>[0-9]+\.?[0-9]*)',
+                    group_name='max_lat', units='us',
+                    contexts=['Message Size: {msgsize}'],
+                    workloads=['mpiBench_bundled'])
 
     success_criteria('pass', mode='string', match=r'.*', file='{experiment_run_dir}/{experiment_name}.out')
