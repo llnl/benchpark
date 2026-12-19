@@ -23,6 +23,7 @@ class OsuMicroBenchmarks(
         "osu_bibw",
         "osu_bw",
         "osu_latency",
+        "osu_acc_latency",
         "osu_get_acc_latency",
         "osu_get_bw",
         "osu_get_latency",
