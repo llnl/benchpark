@@ -160,11 +160,11 @@ class Lammps(
 
         pace = "+ml-pace" if self.spec.satisfies("workload=pace") else "~ml-pace"
 
-        profiling = "+profiling" if self.spec.satisfies("workload=pace") else "~profiling"
+        profiling = "+profiling" if self.spec.satisfies("+profiling") else "~profiling"
 
         self.add_package_spec(
             self.name,
             [
-                f"lammps{self.determine_version()} +kokkos ~kspace lammps_sizes=bigbig +xpmem +hugetlbfs {pace} {apu} {profiling}"
+                f"lammps{self.determine_version()} +kokkos +mpi ~kspace lammps_sizes=bigbig +xpmem +hugetlbfs {pace} {apu} {profiling}"
             ],
         )
