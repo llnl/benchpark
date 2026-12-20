@@ -14,6 +14,7 @@ class Lammps(BuiltinLammps):
     variant("xpmem", default=False, description="Enable xpmem")
     variant("hugetlbfs", default=False, description="Enable hugetlbfs")
 
+    depends_on("kokkos@5.3:", when="@20260930: +kokkos +cuda")
     depends_on("kokkos-tools", when="+kokkos+profiling")
     # Normally, kokkos should independently control whether to enable/disable apu support
     # However, we want to provide users an option to control that from lammps directly,
