@@ -9,6 +9,7 @@ from benchpark.experiment import Experiment
 from benchpark.programming_model import ProgrammingModel, ProgrammingModelType
 from benchpark.scaling import Scaling, ScalingMode
 
+
 class SpartaSnl(
     Experiment,
     ProgrammingModel(
@@ -88,7 +89,11 @@ class SpartaSnl(
 
         if self.spec.satisfies("+rocm") or self.spec.satisfies("+cuda"):
             kokkos_mode = "g 1"
-            kokkos_gpu_aware = "gpu/aware yes" if self.spec.satisfies("+gpu-aware-mpi") else "gpu/aware no"
+            kokkos_gpu_aware = (
+                "gpu/aware yes"
+                if self.spec.satisfies("+gpu-aware-mpi")
+                else "gpu/aware no"
+            )
         else:
             kokkos_mode = "t {n_threads_per_proc}"
             kokkos_gpu_aware = "gpu/aware no"
@@ -140,11 +145,9 @@ class SpartaSnl(
 
         if self.spec.satisfies("workload=collide_halt_balance"):
             self.add_experiment_variable(
-               "input_dir",
-               str(
-                   base_paths.benchpark_root / "experiments" / "sparta-snl" / "data"
-               ),
-               False,
+                "input_dir",
+                str(base_paths.benchpark_root / "experiments" / "sparta-snl" / "data"),
+                False,
             )
             self.set_required_variables(
                 process_problem_size="{nloc}*{nloc}*{nloc}",

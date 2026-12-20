@@ -9,6 +9,7 @@ from benchpark.experiment import Experiment
 from benchpark.programming_model import ProgrammingModel, ProgrammingModelType
 from benchpark.scaling import Scaling, ScalingMode
 
+
 class Lammps(
     Experiment,
     ProgrammingModel(
@@ -88,7 +89,11 @@ class Lammps(
 
         if self.spec.satisfies("+rocm") or self.spec.satisfies("+cuda"):
             kokkos_mode = "g 1"
-            kokkos_gpu_aware = "gpu/aware on" if self.spec.satisfies("+gpu-aware-mpi") else "gpu/aware off"
+            kokkos_gpu_aware = (
+                "gpu/aware on"
+                if self.spec.satisfies("+gpu-aware-mpi")
+                else "gpu/aware off"
+            )
             kokkos_comm = "comm device"
         else:
             kokkos_mode = "t {n_threads_per_proc}"
@@ -143,11 +148,15 @@ class Lammps(
 
         if self.spec.satisfies("workload=pace"):
             self.add_experiment_variable(
-               "input_file",
-               str(
-                   base_paths.benchpark_root / "experiments" / "lammps" / "data" / "in.pace.fcr"
-               ),
-               False,
+                "input_file",
+                str(
+                    base_paths.benchpark_root
+                    / "experiments"
+                    / "lammps"
+                    / "data"
+                    / "in.pace.fcr"
+                ),
+                False,
             )
             self.set_required_variables(
                 process_problem_size="{Lprime}*{Lprime}*{Lprime}*4*nscale/{n_resources}",
