@@ -9,7 +9,7 @@ from spack_repo.builtin.packages.lammps.package import Lammps as BuiltinLammps
 
 class Lammps(BuiltinLammps):
 
-    variant("apu", default=False, description="Enable APU support", when="@4.5: +rocm")
+    variant("apu", default=False, description="Enable APU support", when="@4.5: +kokkos+rocm")
     variant("profiling", default=False, description="Enable Kokkos tools")
     variant("xpmem", default=False, description="Enable xpmem")
     variant("hugetlbfs", default=False, description="Enable hugetlbfs")
