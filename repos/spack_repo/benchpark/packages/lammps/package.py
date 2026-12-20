@@ -14,11 +14,11 @@ class Lammps(BuiltinLammps):
     variant("xpmem", default=False, description="Enable xpmem")
     variant("hugetlbfs", default=False, description="Enable hugetlbfs")
 
-    depends_on("kokkos-tools", when="+profiling")
+    depends_on("kokkos-tools", when="+kokkos+profiling")
     # Normally, kokkos should independently control whether to enable/disable apu support
     # However, we want to provide users an option to control that from lammps directly,
     # hence the following dependency
-    depends_on("kokkos+apu", when="+apu")
+    depends_on("kokkos+apu", when="+kokkos+apu")
 
     def flag_handler(self, name, flags):
         wrapper_flags, x, build_system_flags = super().flag_handler(name, flags)
