@@ -1,6 +1,8 @@
 # Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
 # SPDX-License-Identifier: (Apache-2.0 OR MIT)
+import os
+
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
@@ -23,13 +25,33 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
     license("GPL-2.0-only")
 
     version("master", branch="master")
-    version("20Jan2025", tag="20Jan2025")
-    version("20260102", commit="478143bcc766083a100480a0a6e8a0c42c85e7e4")
+    version(
+        "20260827",
+        url="https://github.com/sparta/sparta/archive/refs/tags/27Aug2026.tar.gz",
+        sha256="9f02e90d46c4ce44dca761d1ebe630d529d569829316b5875f4d2519ff38d1c0",
+        preferred=True,
+    )
+    version(
+        "20250924",
+        url="https://github.com/sparta/sparta/archive/refs/tags/24Sep2025.tar.gz",
+        sha256="e7619aad40b1daedfac2dfc9fd01ff2ef1b2e92def549cc81c151cab008eeb46",
+    )
+    version(
+        "20250910",
+        url="https://github.com/sparta/sparta/archive/refs/tags/10Sep2025.tar.gz",
+        sha256="65458cc5a29c234bef6220d4875baf3114c472d8db1f030e4485571747c59c78",
+    )
+    version(
+        "20250120",
+        url="https://github.com/sparta/sparta/archive/refs/tags/20Jan2025.tar.gz",
+        sha256="9e074a3609dbd15ac6e66d719ee881be5b5025e48059a3139fc2eda0f7bd9986",
+    )
 
     depends_on("c", type="build")
     depends_on("cxx", type="build")
     supported_packages = {
         "kokkos": {},
+        "fft-package": {"default": True},
     }
 
     for pkg_name, pkg_options in supported_packages.items():
@@ -65,23 +87,45 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
         values=("small", "big", "bigbig"),
         multi=False,
     )
+    variant(
+        "fft",
+        default="kiss",
+        when="+fft-package",
+        description="Which FFT library to use",
+        values=("kiss",),
+        multi=False,
+    )
 
-    depends_on("cmake@3.16:", type="build")
+    variant(
+        "fft_kokkos",
+        default="kiss",
+        when="+fft-package+kokkos",
+        description="FFT library for the Kokkos-enabled FFT package",
+        values=("kiss",),
+        multi=False,
+    )
+
+    depends_on("cmake@3.12:", type="build")
+    depends_on("cmake@3.16:", when="@20250910:", type="build")
+    depends_on("cmake@3.22:", when="@20260827: +kokkos", type="build")
 
     depends_on("mpi", when="+mpi")
-    depends_on("python+shared", when="+python")
-    depends_on("python", when="+tests", type="build")
-    depends_on("python", type="test")
-    depends_on("vtk", when="+vtk")
+    depends_on("python@3: +shared", when="+python")
+    depends_on("python@3:", when="+tests", type="build")
+    depends_on("python@3:", type="test")
+    depends_on("vtk@9:", when="+vtk")
 
     depends_on("kokkos+shared", when="+kokkos")
-    depends_on("kokkos@5.0.2:", when="@master +kokkos")
-    depends_on("kokkos@4.7.1:4", when="@20260102 +kokkos")
+    depends_on("kokkos@4.6.2:", when="+kokkos")
+    depends_on("kokkos@5.0.2:", when="@20260827: +kokkos")
     depends_on("kokkos+openmp", when="+kokkos+openmp")
     depends_on("kokkos+rocm", when="+kokkos+rocm")
     depends_on("kokkos+wrapper", when="+kokkos+cuda")
-    depends_on("kokkos+apu", when="+kokkos+apu")
     depends_on("kokkos-tools", when="+kokkos+profiling")
+    # Normally, kokkos should independently control whether to enable/disable apu support
+    # However, we want to provide users an option to control that from SPARTA directly,
+    # hence the following dependency
+    depends_on("kokkos+apu", when="+kokkos+apu")
     depends_on("llvm-amdgpu", when="+rocm", type="build")
 
     depends_on("jpeg", when="+jpeg")
@@ -104,15 +148,19 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
     conflicts("+rocm", when="~kokkos", msg="SPARTA requires Kokkos for ROCm support")
     conflicts(
         "+kokkos",
-        when="@20Jan2025",
-        msg="20Jan2025 lacks external Kokkos support; use @20260102 or @master",
+        when="@:20250120",
+        msg="External Kokkos requires SPARTA @20250910:",
     )
-    conflicts("+python", when="@20Jan2025")
-    conflicts("+vtk", when="@20Jan2025")
+    conflicts(
+        "^kokkos@5:",
+        when="@:20260826 +kokkos",
+        msg="Kokkos 5 requires SPARTA @20260827:",
+    )
+    conflicts("+python", when="@:20250120")
     conflicts(
         "+vtk",
-        when="@20260102",
-        msg="The VTK CMake package requires the current master source",
+        when="@:20260826",
+        msg="The VTK CMake package requires SPARTA @20260827:",
     )
 
     root_cmakelists_dir = "cmake"
@@ -161,10 +209,6 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
                 self.run_tests or spec.satisfies("+tests"),
             ),
             self.define_from_variant("BUILD_MPI", "mpi"),
-            # Disabling FFT. Build configurations that require FFT enabled
-            # must add the necessary FFT variants, dependencies, and experiment selections
-            # to the Spack package
-            self.define("PKG_FFT", False),
             self.define_from_variant("BUILD_JPEG", "jpeg"),
             self.define_from_variant("BUILD_PNG", "png"),
             self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
@@ -201,6 +245,13 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
             args.append(self.define("JPEG_ROOT", spec["jpeg"].prefix))
         if spec.satisfies("+png"):
             args.append(self.define("PNG_ROOT", spec["libpng"].prefix))
+
+        if spec.satisfies("+fft-package"):
+            args.append(self.define("FFT", spec.variants["fft"].value.upper()))
+            if spec.satisfies("+kokkos"):
+                args.append(
+                    self.define("FFT_KOKKOS", spec.variants["fft_kokkos"].value.upper())
+                )
 
         if spec.satisfies("+rocm"):
             args.append(self.define("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
