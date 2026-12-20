@@ -86,10 +86,13 @@ class SpartaSnl(
 
         if self.spec.satisfies("+rocm") or self.spec.satisfies("+cuda"):
             kokkos_mode = "g 1"
+            kokkos_gpu_aware = "gpu/aware yes" if self.spec.satisfies("+gpu-aware-mpi") else "gpu/aware no"
         else:
             kokkos_mode = "t {n_threads_per_proc}"
+            kokkos_gpu_aware = "gpu/aware no"
 
         self.add_experiment_variable("kokkos_mode", kokkos_mode, False)
+        self.add_experiment_variable("kokkos_gpu_aware", kokkos_gpu_aware, False)
 
         if self.spec.satisfies("exec_mode=test"):
             self.add_experiment_variable("n_resources", 4, False)

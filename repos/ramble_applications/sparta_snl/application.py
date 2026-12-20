@@ -32,7 +32,7 @@ class SpartaSnl(ExecutableApplication):
     executable(
         "execute-collide-halt-balance",
         f"spa_"
-        + ' -sf kk -k on {kokkos_mode}'
+        + ' -sf kk -k on {kokkos_mode} -pk kokkos {kokkos_gpu_aware}'
         + ' -in in.collide_halt_balance.tmp'
         + ' -var nloc "{nloc}" -var nscale "{nscale}"',
         use_mpi=True,
@@ -68,5 +68,12 @@ class SpartaSnl(ExecutableApplication):
         "kokkos_mode",
         default="",
         description="Kokkos GPU or OpenMP threads per rank",
+        workloads=["collide_halt_balance"],
+    )
+
+    workload_variable(
+        "kokkos_gpu_aware",
+        default="gpu/aware no",
+        description="Enable Kokkos GPU-aware MPI",
         workloads=["collide_halt_balance"],
     )
