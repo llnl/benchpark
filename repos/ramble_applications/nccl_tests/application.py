@@ -10,14 +10,21 @@ from ramble.appkit import *
 class NcclTests(NcclTestsBase):
     """Ramble's nccl-tests, plus the tests nccl-tests builds that it does not
     list (the same set rccl-tests has here).
+
+    Ramble-Project/ramble#2018 adds them to Ramble. Only the ones Ramble does
+    not define yet are added here, so this becomes a no-op once it has them.
     """
 
     added_tests = {
-        "broadcast": "broadcast_perf",
-        "gather": "gather_perf",
-        "hypercube": "hypercube_perf",
-        "reduce": "reduce_perf",
-        "scatter": "scatter_perf",
+        name: binary
+        for name, binary in {
+            "broadcast": "broadcast_perf",
+            "gather": "gather_perf",
+            "hypercube": "hypercube_perf",
+            "reduce": "reduce_perf",
+            "scatter": "scatter_perf",
+        }.items()
+        if name not in NcclTestsBase.all_workloads
     }
     added_workloads = list(added_tests.keys())
 
@@ -53,6 +60,8 @@ class NcclTests(NcclTestsBase):
             {"environment_variable_name": "NCCL_TESTS_SPLIT_MASK", "expandable": False},
         ),
     ):
+        if not added_workloads:
+            break
         workload_variable(
             var_name,
             default=default,
