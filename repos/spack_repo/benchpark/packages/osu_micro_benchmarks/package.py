@@ -30,11 +30,12 @@ class OsuMicroBenchmarks(BuiltinOsu, ROCmPackage):
         return new_args
 
     def setup_run_environment(self, env):
+        # Spack's own PATH (mpi/* and, with +cuda/+rocm, xccl/*), plus the
+        # persistent point-to-point benchmarks (also proposed to Spack in
+        # spack/spack-packages#8392; a repeated PATH entry is harmless).
+        super().setup_run_environment(env)
         mpidir = join_path(self.prefix.libexec, "osu-micro-benchmarks", "mpi")
-        env.prepend_path("PATH", join_path(mpidir, "startup"))
-        env.prepend_path("PATH", join_path(mpidir, "pt2pt"))
-        env.prepend_path("PATH", join_path(mpidir, "one-sided"))
-        env.prepend_path("PATH", join_path(mpidir, "collective"))
+        env.prepend_path("PATH", join_path(mpidir, "pt2pt", "persistent"))
         if self.spec.satisfies("+rocm"):
             if 'gtl_flags' in self.spec['mpi'].extra_attributes:
                 env.prepend_path("LOCAL_RANK", self.spec['mpi'].extra_attributes['gtl_flags'])
