@@ -50,11 +50,22 @@ class Laghos(
         description="app version",
     )
 
+    # Concretization uses the first condition when the model is still unset.
+    # Keep the non-ROCm condition first so explicit MPI settings do not enable ROCm.
     variant(
         "gpu-aware-mpi",
         default=False,
         values=(True, False),
         description="Use GPU-aware MPI",
+        when="~rocm",
+    )
+
+    variant(
+        "gpu-aware-mpi",
+        default=True,
+        values=(True, False),
+        description="Use GPU-aware MPI",
+        when="+rocm",
     )
 
     variant(
