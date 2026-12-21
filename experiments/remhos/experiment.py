@@ -41,20 +41,22 @@ class Remhos(
         description="app version",
     )
 
-    variant(
-        "gpu-aware-mpi",
-        default=True,
-        values=(True, False),
-        description="Use GPU-aware MPI",
-        when="+rocm",
-    )
-
+    # Concretization uses the first condition when the model is still unset.
+    # Keep the non-ROCm condition first so explicit MPI settings do not enable ROCm.
     variant(
         "gpu-aware-mpi",
         default=False,
         values=(True, False),
         description="Use GPU-aware MPI",
         when="~rocm",
+    )
+
+    variant(
+        "gpu-aware-mpi",
+        default=True,
+        values=(True, False),
+        description="Use GPU-aware MPI",
+        when="+rocm",
     )
 
     variant(
@@ -113,7 +115,7 @@ class Remhos(
         elif self.spec.satisfies("+weak"):
             self.add_experiment_variable("pool", 16, False)
         else:
-            self.add_experiment_variable("pool", 16, False)
+            self.add_experiment_variable("pool", 4, False)
 
         # Set the variables required by the experiment
         self.set_required_variables(
