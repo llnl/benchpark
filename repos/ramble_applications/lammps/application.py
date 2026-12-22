@@ -72,7 +72,7 @@ class Lammps(ExecutableApplication):
     )
 
     executable(
-        "copy",
+        "copy-input",
         template=["cp {input_path} {experiment_run_dir}/input.txt"],
         use_mpi=False,
     )
@@ -94,7 +94,7 @@ class Lammps(ExecutableApplication):
     exec_path = os.path.join("{lammps_path}", "bin", "lmp")
     executable(
         "execute",
-        f"{exec_path}" + " -i input.txt {lammps_flags}",
+        f"{exec_path}" + " -i input.txt",
         use_mpi=True,
     )
 
@@ -110,27 +110,27 @@ class Lammps(ExecutableApplication):
 
     workload(
         "lj",
-        executables=["copy", "set-size", "set-timesteps", "execute"],
+        executables=["copy-input", "set-size", "set-timesteps", "execute"],
         input="leonard-jones",
     )
     workload(
         "eam",
-        executables=["copy", "set-size", "set-timesteps", "execute"],
+        executables=["copy-input", "set-size", "set-timesteps", "execute"],
         input="eam",
     )
     workload(
         "chain",
-        executables=["copy", "set-timesteps", "set-data-path", "execute"],
+        executables=["copy-input", "set-timesteps", "set-data-path", "execute"],
         inputs=["polymer-chain-melt"],
     )
     workload(
         "chute",
-        executables=["copy", "set-timesteps", "execute"],
+        executables=["copy-input", "set-timesteps", "execute"],
         input="chute",
     )
     workload(
         "rhodo",
-        executables=["copy", "set-timesteps", "set-data-path", "execute"],
+        executables=["copy-input", "set-timesteps", "set-data-path", "execute"],
         inputs=["rhodo"],
     )
 
@@ -163,13 +163,6 @@ class Lammps(ExecutableApplication):
         "input_path",
         default="{workload_input_dir}/in.{workload_name}.txt",
         description="Path for the workload input file.",
-        workloads=["lj", "eam", "chain", "chute", "rhodo"],
-    )
-
-    workload_variable(
-        "lammps_flags",
-        default="",
-        description="Additional execution flags for lammps",
         workloads=["lj", "eam", "chain", "chute", "rhodo"],
     )
 
@@ -215,13 +208,13 @@ class Lammps(ExecutableApplication):
         if wl_name in ["water"]:
             workload(
                 workload_name,
-                executables=["copy", "copy-cube", "change-root", "execute"],
+                executables=["copy-input", "copy-cube", "change-root", "execute"],
             )
         elif wl_name in ["rhodo", "chain"]:
             workload(
                 workload_name,
                 executables=[
-                    "copy",
+                    "copy-input",
                     "set-data-path",
                     "change-root",
                     "execute",
@@ -230,20 +223,13 @@ class Lammps(ExecutableApplication):
         else:
             workload(
                 workload_name,
-                executables=["copy", "change-root", "execute"],
+                executables=["copy-input", "change-root", "execute"],
             )
 
         workload_variable(
             "input_path",
             default=os.path.join(f"{intel_test_path}", f"in.{workload_name}"),
             description=f"Path to input file for {workload_name} workload",
-            workloads=[workload_name],
-        )
-
-        workload_variable(
-            "lammps_flags",
-            default="",
-            description="Additional execution flags for lammps",
             workloads=[workload_name],
         )
 
@@ -277,122 +263,66 @@ class Lammps(ExecutableApplication):
         description="Path to input directory for hns-reaxff workload",
         workloads=["hns-reaxff"],
     )
-    workload_variable(
-        "lammps_flags",
-        default="",
-        description="Additional execution flags for lammps",
-        workloads=["hns-reaxff"],
-    )
-
-    pace_input_test_path = os.path.join(
-        "{lammps}/src", "examples", "PACKAGES", "pace"
-    )
 
     executable(
-        "setup-problem",
-        template=[
-            "sed -i -e 's/a equal .*/a equal {lc}/g' -i input.txt",
-            "sed -i -e 's/lattice .*/lattice          {lattice} $a/g' -i input.txt",
-            "sed -i -e 's/region[[:space:]]\+.*/variable        L index {L}\\\n"
-            "region          box block 0 $\{L\} 0 $\{L\} 0 $\{L\}/g' -i input.txt",
-            "sed -i -e 's/pair_style .*/pair_style      pace product chunksize {chunksize}/g' -i input.txt",
-            "sed -i -e 's/thermo .*/thermo          {thermo}/g' -i input.txt",
-            "sed -i -e 's/thermo_style .*/thermo_style    custom step cpu temp epair etotal press v_delenergy v_delpress/g' -i input.txt",
-            "sed -i -e 's/run .*/##################################\\\n"
-            "### Benchmarking modifications ###\\\n"
-            "##################################\\\n"
-            "\\\n"
-            "# Add a thermostat to keep temperature from falling\\\n"
-            "variable        tdamp equal $(dt)\\\n"
-            "fix             mynvt all nvt temp 300.0 300.0 $\{tdamp\}\\\n"
-            "\\\n"
-            "# Some systems buffer extensively\\\n"
-            "thermo_modify   flush yes\\\n"
-            "\\\n"
-            "# Print out the value of L for parsing ease\\\n"
-            "print \"The value of L is $L\"\\\n"
-            "\\\n"
-            "### Throw out first 5 minutes for hardware equilibrium\\\n"
-            "\\\n"
-            "# Stop after 5.5 minutes\\\n"
-            "fix             2 all halt 10 tlimit > 330.0 message no error continue\\\n"
-            "run             {timesteps}\\\n"
-            "\\\n"
-            "### Run another 5 minutes for final FOM\\\n"
-            "unfix           2\\\n"
-            "\\\n"
-            "# Stop after 5.5 minutes\\\n"
-            "fix             3 all halt 10 tlimit > 330.0 message no\\\n"
-            "run             {timesteps}/g' -i input.txt",
-        ],
+        "copy",
+        template=['cp "{input_file}" "{experiment_run_dir}/in.pace.tmp"'],
         use_mpi=False,
+    )
+    executable(
+        "execute-pace",
+        f"{exec_path}"
+        + ' -sf kk -k on {kokkos_mode} -pk kokkos {kokkos_gpu_aware}'
+        + ' neigh half {kokkos_comm} newton on'
+        + ' -i "{experiment_run_dir}/in.pace.tmp"'
+        + ' -var Lprime "{Lprime}" -var nscale "{nscale}"',
+        use_mpi=True,
     )
 
     workload(
         "pace",
-        executables=["copy-contents", "setup-problem", "execute"],
-    )
-
-    workload_variable(
-        "lc",
-        default="3.597",
-        description="Lattice constant",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "lattice",
-        default="fcc",
-        description="Lattice type",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "L",
-        default="64.0",
-        description="Length scale factor. This will scale the dimensions of the problem.",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "thermo",
-        default="10",
-        description="Compute and print thermodynamic info",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "chunksize",
-        default="49152",
-        description="Chunk size",
-        workloads=["pace"],
+        executables=["copy", "execute-pace"],
     )
 
     workload_variable(
         "input_file",
-        default="in.pace.product",
-        description="PACE input file name",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "input_path",
-        default=os.path.join(f"{pace_input_test_path}"),
-        description="Path to input directory for pace workload",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "timesteps",
-        default="100",
-        description="Number of timesteps",
-        workloads=["pace"],
-    )
-
-    workload_variable(
-        "lammps_flags",
         default="",
-        description="Additional execution flags for lammps",
+        description="Path to the PACE input file (must be supplied by the user)",
+        workloads=["pace"],
+    )
+
+    workload_variable(
+        "Lprime",
+        default="",
+        description="PACE Lprime input variable (must be supplied by the user)",
+        workloads=["pace"],
+    )
+
+    workload_variable(
+        "nscale",
+        default="",
+        description="PACE nscale input variable (must be supplied by the user)",
+        workloads=["pace"],
+    )
+
+    workload_variable(
+        "kokkos_mode",
+        default="",
+        description="Kokkos GPU or OpenMP threads per rank",
+        workloads=["pace"],
+    )
+
+    workload_variable(
+        "kokkos_gpu_aware",
+        default="gpu/aware off",
+        description="Enable Kokkos GPU-aware MPI",
+        workloads=["pace"],
+    )
+
+    workload_variable(
+        "kokkos_comm",
+        default="comm host",
+        description="Performs communication packing/unpacking on the CPU/GPU (host/device)",
         workloads=["pace"],
     )
 

@@ -1,102 +1,168 @@
-# Copyright 2023 Lawrence Livermore National Security, LLC and other
-# Benchpark Project Developers. See the top-level COPYRIGHT file for details.
+# Copyright Spack Project Developers. See COPYRIGHT file for details.
 #
-# SPDX-License-Identifier: Apache-2.0
-
+# SPDX-License-Identifier: (Apache-2.0 OR MIT)
 import os
 
-from spack.package import *
 from spack_repo.builtin.build_systems.cmake import CMakePackage
 from spack_repo.builtin.build_systems.cuda import CudaPackage
 from spack_repo.builtin.build_systems.rocm import ROCmPackage
 
+from spack.package import *
+
 
 class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
+    """SPARTA stands for Stochastic PArallel Rarefied-gas Time-accurate
+    Analyzer
+    """
 
     homepage = "https://sparta.github.io/"
     git = "https://github.com/sparta/sparta.git"
 
+    tags = ["ecp", "ecp-apps", "e4s"]
+
+    maintainers("rbberger")
+
+    license("GPL-2.0-only")
+
     version("master", branch="master")
-    version("20Jan2025", tag="20Jan2025")
-    version("20260102", commit="478143bcc766083a100480a0a6e8a0c42c85e7e4")
-
-    variant("mpi", default=True, description="Build with mpi")
-    variant("openmp", default=False, description="Enable OpenMP support")
-    variant("jpeg", default=False, description="Build with jpeg support")
-    variant("png", default=False, description="Build with png support")
-    variant("apu", default=False, description="Enable APU support", when="@4.5: +rocm")
-
-    variant(
-        "kokkos",
-        default=True,
-        description="Build with KOKKOS"
+    version(
+        "20260827",
+        url="https://github.com/sparta/sparta/archive/refs/tags/27Aug2026.tar.gz",
+        sha256="9f02e90d46c4ce44dca761d1ebe630d529d569829316b5875f4d2519ff38d1c0",
+        preferred=True,
+    )
+    version(
+        "20250924",
+        url="https://github.com/sparta/sparta/archive/refs/tags/24Sep2025.tar.gz",
+        sha256="e7619aad40b1daedfac2dfc9fd01ff2ef1b2e92def549cc81c151cab008eeb46",
+    )
+    version(
+        "20250910",
+        url="https://github.com/sparta/sparta/archive/refs/tags/10Sep2025.tar.gz",
+        sha256="65458cc5a29c234bef6220d4875baf3114c472d8db1f030e4485571747c59c78",
+    )
+    version(
+        "20250120",
+        url="https://github.com/sparta/sparta/archive/refs/tags/20Jan2025.tar.gz",
+        sha256="9e074a3609dbd15ac6e66d719ee881be5b5025e48059a3139fc2eda0f7bd9986",
     )
 
+    depends_on("c", type="build")
+    depends_on("cxx", type="build")
+    supported_packages = {
+        "kokkos": {},
+        "fft-package": {"default": True},
+    }
+
+    for pkg_name, pkg_options in supported_packages.items():
+        variant(
+            pkg_name,
+            default=pkg_options.get("default", False),
+            description="Activate the {} package".format(
+                pkg_name.replace("-package", "")
+            ),
+            when=pkg_options.get("when", None),
+        )
+
+    variant("mpi", default=True, description="Build with mpi")
+    variant("jpeg", default=False, description="Build with jpeg support")
+    variant("png", default=False, description="Build with png support")
+
+    variant("openmp", default=True, description="Build with OpenMP")
+
+    variant("apu", default=False, description="Enable APU support", when="+kokkos+rocm")
+    variant(
+        "kokkos-tools", default=False, description="Enable Kokkos tools", when="+kokkos"
+    )
+    variant("shared", default=False, description="Build shared SPARTA libraries")
+    variant("xpmem", default=False, description="Link with XPMEM")
+    variant("hugetlbfs", default=False, description="Link with hugetlbfs")
+    variant("python", default=False, description="Enable embedded Python support")
+    variant("vtk", default=False, description="Enable VTK dump styles")
+    variant("tests", default=False, description="Configure SPARTA regression tests")
+    variant(
+        "sparta_sizes",
+        default="big",
+        description="Integer sizes for counts and grid/surface identifiers",
+        values=("small", "big", "bigbig"),
+        multi=False,
+    )
     variant(
         "fft",
-        default="fftw3",
+        default="kiss",
+        when="+fft-package",
         description="Which FFT library to use",
-        values=("fftw3", "mkl", "kiss"),
+        values=("kiss",),
         multi=False,
     )
 
     variant(
         "fft_kokkos",
-        default="fftw3",
-        when="+kokkos",
-        description="FFT library for Kokkos package",
-        values=("kiss", "fftw3", "mkl", "hipfft", "cufft"),
+        default="kiss",
+        when="+fft-package+kokkos",
+        description="FFT library for the Kokkos-enabled FFT package",
+        values=("kiss",),
         multi=False,
     )
 
-    depends_on("c", type="build")
-    depends_on("cxx", type="build")
+    depends_on("cmake@3.12:", type="build")
+    depends_on("cmake@3.16:", when="@20250910:", type="build")
+    depends_on("cmake@3.22:", when="@20260827: +kokkos", type="build")
 
     depends_on("mpi", when="+mpi")
+    depends_on("python@3: +shared", when="+python")
+    depends_on("python@3:", when="+tests", type="build")
+    depends_on("python@3:", type="test")
+    depends_on("vtk@9:", when="+vtk")
 
-    depends_on("kokkos@5.0.0:", when="@20260102: +kokkos")
-    depends_on("kokkos", when="+kokkos")
-    depends_on("kokkos+openmp", when="+openmp")
-    depends_on("kokkos+rocm", when="+rocm")
-    depends_on("kokkos+wrapper", when="+cuda")
-    depends_on("kokkos+apu", when="+apu")
+    depends_on("kokkos+shared", when="+kokkos")
+    depends_on("kokkos@4.6.2:", when="+kokkos")
+    depends_on("kokkos@5.0.2:", when="@20260827: +kokkos")
+    depends_on("kokkos@5.3.0:", when="@master +kokkos")
+    depends_on("kokkos+openmp", when="+kokkos+openmp")
+    depends_on("kokkos+rocm", when="+kokkos+rocm")
+    depends_on("kokkos+wrapper", when="+kokkos+cuda")
+    depends_on("kokkos-tools", when="+kokkos+kokkos-tools")
+    # Normally, kokkos should independently control whether to enable/disable apu support
+    # However, we want to provide users an option to control that from SPARTA directly,
+    # hence the following dependency
+    depends_on("kokkos+apu", when="+kokkos+apu")
+    depends_on("llvm-amdgpu", when="+rocm", type="build")
 
     depends_on("jpeg", when="+jpeg")
     depends_on("libpng", when="+png")
 
-    depends_on("fftw-api@3", when="fft=fftw3")
-    depends_on("mkl", when="fft=mkl")
-
-    depends_on("hipfft", when="+kokkos+rocm fft_kokkos=hipfft")
-    depends_on("fftw-api@3", when="+kokkos fft_kokkos=fftw3")
-    depends_on("mkl", when="+kokkos fft_kokkos=mkl")
-    depends_on("kokkos+shared@3.1:", when="+kokkos")
-
     for arch in CudaPackage.cuda_arch_values:
-        depends_on("kokkos+cuda cuda_arch=%s" % arch, when="+kokkos+cuda cuda_arch=%s" % arch)
+        depends_on(
+            "kokkos+cuda cuda_arch=%s" % arch, when="+kokkos+cuda cuda_arch=%s" % arch
+        )
 
     for arch in ROCmPackage.amdgpu_targets:
         depends_on(
-            "kokkos+rocm amdgpu_target=%s" % arch, when="+kokkos+rocm amdgpu_target=%s" % arch
+            "kokkos+rocm amdgpu_target=%s" % arch,
+            when="+kokkos+rocm amdgpu_target=%s" % arch,
         )
 
     conflicts("+rocm", when="+cuda")
     conflicts("+cuda", when="+rocm")
-
-    def setup_run_environment(self, env):
-        if self.spec.satisfies("+kokkos+rocm fft_kokkos=hipfft"):
-            env.prepend_path("LD_LIBRARY_PATH", self.spec["hipfft"].prefix.lib)
-
-        if self.compiler.extra_rpaths:
-            for rpath in self.compiler.extra_rpaths:
-                env.prepend_path("LD_LIBRARY_PATH", rpath)
-
-    def setup_build_environment(self, env):
-        if self.spec.satisfies("+kokkos+rocm fft_kokkos=hipfft"):
-            env.prepend_path("LD_LIBRARY_PATH", self.spec["hipfft"].prefix.lib)
-        if "+mpi" in self.spec:
-            if self.spec["mpi"].extra_attributes and "ldflags" in self.spec["mpi"].extra_attributes:
-                env.append_flags("LDFLAGS", self.spec["mpi"].extra_attributes["ldflags"])
+    conflicts("+cuda", when="~kokkos", msg="SPARTA requires Kokkos for CUDA support")
+    conflicts("+rocm", when="~kokkos", msg="SPARTA requires Kokkos for ROCm support")
+    conflicts(
+        "+kokkos",
+        when="@:20250120",
+        msg="External Kokkos requires SPARTA @20250910:",
+    )
+    conflicts(
+        "^kokkos@5:",
+        when="@:20260826 +kokkos",
+        msg="Kokkos 5 requires SPARTA @20260827:",
+    )
+    conflicts("+python", when="@:20250120")
+    conflicts(
+        "+vtk",
+        when="@:20260826",
+        msg="The VTK CMake package requires SPARTA @20260827:",
+    )
 
     root_cmakelists_dir = "cmake"
 
@@ -114,58 +180,98 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
         else:
             wrapper_flags.extend(flags)
 
-        if self.spec.satisfies("+apu"):
+        if self.spec.satisfies("%llvm-amdgpu"):
             if name == "cxxflags":
                 build_system_flags.append("-fdenormal-fp-math=ieee")
-                build_system_flags.append("-fgpu-flush-denormals-to-zero")
+                if self.spec.satisfies("+cuda") or self.spec.satisfies("+rocm"):
+                    build_system_flags.append("-fgpu-flush-denormals-to-zero")
 
         return (wrapper_flags, [], build_system_flags)
 
+    def setup_run_environment(self, env):
+        super().setup_run_environment(env)
+
+        if self.spec.satisfies("+kokkos-tools"):
+            tools_prefix = self.spec["kokkos-tools"].prefix
+            tools_library = "libkp_space_time_stack.so"
+            lib_dir = (
+                tools_prefix.lib
+                if os.path.exists(join_path(tools_prefix.lib, tools_library))
+                else tools_prefix.lib64
+            )
+            env.set("KOKKOS_TOOLS_LIBS", join_path(lib_dir, tools_library))
+
+        if self.compiler.extra_rpaths:
+            for rpath in self.compiler.extra_rpaths:
+                env.prepend_path("LD_LIBRARY_PATH", rpath)
+
     def cmake_args(self):
         spec = self.spec
-    
+
         args = [
-            self.define("SPARTA_LIST_PKGS", False),
-            self.define("SPARTA_LIST_TPLS", False),
-            self.define("SPARTA_ENABLE_TESTING", False),
-            self.define("SPARTA_ENABLE_PARAVIEW_TESTING", False),
-            self.define("CMAKE_CXX_STANDARD", 17),
+            self.define(
+                "SPARTA_ENABLE_TESTING",
+                self.run_tests or spec.satisfies("+tests"),
+            ),
+            self.define_from_variant("BUILD_MPI", "mpi"),
+            self.define_from_variant("BUILD_JPEG", "jpeg"),
+            self.define_from_variant("BUILD_PNG", "png"),
+            self.define_from_variant("BUILD_SHARED_LIBS", "shared"),
+            self.define_from_variant("PKG_PYTHON", "python"),
+            self.define_from_variant("PKG_VTK", "vtk"),
         ]
 
-        if spec.satisfies("+mpi"):
-            args.append(self.define_from_variant("BUILD_MPI", "mpi"))
-            args.append(self.define("PKG_MPI_STUBS", False))
-            args.append(f"-DMPI_ROOT={spec['mpi'].prefix}")
-            args.append(f"-DMPI_CXX_LINK_FLAGS='{spec['mpi'].libs.ld_flags}'")
-            args.append(f"-DMPI_C_COMPILER={spec['mpi'].mpicc}")
-            args.append(f"-DMPI_CXX_COMPILER={spec['mpi'].mpicxx}")
-
-        if spec.satisfies("+jpeg"):
-            args.append(self.define_from_variant("BUILD_JPEG", "jpeg"))
-            args.append(f"-DJPEG_ROOT='{spec['jpeg'].prefix}'")
-        if spec.satisfies("+png"):
-            args.append(self.define_from_variant("BUILD_PNG", "png"))
-            args.append(f"-DPNG_ROOT='{spec['libpng'].prefix}'")
-
-        args.append(self.define("PKG_FFT", True))
-        args.append(f"-DFFT={spec.variants['fft'].value.upper()}")
+        for pkg_name in self.supported_packages:
+            option = "PKG_" + pkg_name.replace("-package", "").upper()
+            args.append(self.define_from_variant(option, pkg_name))
 
         if spec.satisfies("+kokkos"):
-            args.append(self.define("PKG_KOKKOS", True))
             args.append(self.define("USE_EXTERNAL_KOKKOS", True))
-            args.append(f"-DFFT_KOKKOS={spec.variants['fft_kokkos'].value.upper()}")
-        else:
-            args.append(self.define("PKG_KOKKOS", False))
 
-        if spec.satisfies("+apu"):
-            existing_ldflags = self.spec.compiler_flags.get("ldflags", [])
-            existing = " ".join(existing_ldflags)
-            extra = " -lxpmem -lhugetlbfs"
-            if existing:
-                combined = f"{existing} {extra}"
-            else:
-                combined = extra
-            args.append(f"-DCMAKE_EXE_LINKER_FLAGS={combined}")
+        # Match the standard used to build external Kokkos (C++20 for Kokkos 5).
+        cxxstd = (
+            spec["kokkos"].variants["cxxstd"].value if spec.satisfies("+kokkos") else 17
+        )
+        args.append(self.define("CMAKE_CXX_STANDARD", cxxstd))
+
+        compile_flags = [f"-DSPARTA_{spec.variants['sparta_sizes'].value.upper()}"]
+        args.append(self.define("SPARTA_CXX_COMPILE_FLAGS", ";".join(compile_flags)))
+
+        if spec.satisfies("+python"):
+            args.append(self.define("Python_ROOT_DIR", spec["python"].prefix))
+        if spec.satisfies("+python") or self.run_tests or spec.satisfies("+tests"):
+            args.append(
+                self.define("Python_EXECUTABLE", spec["python"].prefix.bin.python3)
+            )
+        if spec.satisfies("+vtk"):
+            args.append(self.define("VTK_ROOT", spec["vtk"].prefix))
+
+        if spec.satisfies("+jpeg"):
+            args.append(self.define("JPEG_ROOT", spec["jpeg"].prefix))
+        if spec.satisfies("+png"):
+            args.append(self.define("PNG_ROOT", spec["libpng"].prefix))
+
+        if spec.satisfies("+fft-package"):
+            args.append(self.define("FFT", spec.variants["fft"].value.upper()))
+            if spec.satisfies("+kokkos"):
+                args.append(
+                    self.define("FFT_KOKKOS", spec.variants["fft_kokkos"].value.upper())
+                )
+
+        if spec.satisfies("+rocm"):
+            args.append(self.define("CMAKE_CXX_COMPILER", spec["hip"].hipcc))
+            args.append(self.define("HIP_PATH", spec["hip"].prefix))
+            args.append(self.define("ROCM_PATH", spec["hip"].prefix))
+
+        existing_ldflags = self.spec.compiler_flags.get("ldflags", [])
+        extra = ""
+        if spec.satisfies("+xpmem"):
+            extra += " -lxpmem"
+        if spec.satisfies("+hugetlbfs"):
+            extra += " -lhugetlbfs"
+        combined_ldflags = " ".join(existing_ldflags) + extra
+        if combined_ldflags:
+            args.append(f"-DCMAKE_EXE_LINKER_FLAGS={combined_ldflags}")
 
         return args
 

@@ -3,9 +3,11 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from benchpark.base_paths import base_paths
 from benchpark.directives import maintainers, variant
 from benchpark.experiment import Experiment
 from benchpark.programming_model import ProgrammingModel, ProgrammingModelType
+from benchpark.scaling import Scaling, ScalingMode
 
 
 class SpartaSnl(
@@ -16,35 +18,30 @@ class SpartaSnl(
         ProgrammingModelType.Cuda,
         ProgrammingModelType.Rocm,
     ),
+    Scaling(ScalingMode.Weak),
 ):
     variant(
         "workload",
-        default="cylinder",
-        values=("cylinder",),
+        default="collide_halt_balance",
+        values=("collide_halt_balance",),
         description="workloads",
     )
 
     variant(
         "version",
-        default="master",
-        values=("master", "20260102"),
+        default="20260827",
+        values=("master", "20260827"),
         description="app version",
     )
 
+    # Concretization uses the first condition when the model is still unset.
+    # Keep the non-ROCm condition first so explicit MPI settings do not enable ROCm.
     variant(
-        "fft",
-        default="fftw3",
-        description="Which FFT library to use",
-        values=("fftw3", "mkl", "kiss"),
-        multi=False,
-    )
-
-    variant(
-        "fft_kokkos",
-        default="fftw3",
-        description="FFT library for Kokkos package",
-        values=("kiss", "fftw3", "mkl", "hipfft", "cufft"),
-        multi=False,
+        "gpu-aware-mpi",
+        default=False,
+        values=(True, False),
+        description="Use GPU-aware MPI",
+        when="~rocm",
     )
 
     variant(
@@ -52,6 +49,7 @@ class SpartaSnl(
         default=True,
         values=(True, False),
         description="Enable GPU-aware MPI",
+        when="+rocm",
     )
 
     variant(
@@ -59,6 +57,14 @@ class SpartaSnl(
         default=False,
         values=(True, False),
         description="Enable APU support",
+        when="+rocm",
+    )
+
+    variant(
+        "kokkos-tools",
+        default=False,
+        values=(True, False),
+        description="Enable Kokkos tools",
     )
 
     variant(
@@ -72,34 +78,54 @@ class SpartaSnl(
 
     def compute_applications_section(self):
         if self.spec.satisfies("exec_mode=test"):
-            L = 1
-            ppc = 16
-            stats = 10
-            run = 100
-            xmin = -0.5
-            xmax = 0.5
-            ymin = -0.5
-            ymax = 0.5
+            if self.spec.satisfies("workload=collide_halt_balance"):
+                self.add_experiment_variable("nloc", "8", True)
         else:
-            L = 1  # will increase problem size by 4X
-            ppc = 47
-            stats = 100
-            run = 10000000
-            xmin = -5.0
-            xmax = 5.1
-            ymin = -5.1
-            ymax = 5.1
+            if self.spec.satisfies("workload=collide_halt_balance"):
+                self.add_experiment_variable("nloc", "305", True)
 
-        if self.spec.satisfies("workload=cylinder"):
-            self.add_experiment_variable("L", L, True)
-            self.add_experiment_variable("ppc", ppc, True)
-            self.add_experiment_variable("xmin", xmin, True)
-            self.add_experiment_variable("xmax", xmax, True)
-            self.add_experiment_variable("ymin", ymin, True)
-            self.add_experiment_variable("ymax", ymax, True)
+        if self.spec.satisfies("workload=collide_halt_balance"):
+            self.add_experiment_variable("nscale", "{n_nodes}", True)
 
-        self.add_experiment_variable("stats", stats, True)
-        self.add_experiment_variable("run", run, True)
+        if self.spec.satisfies("+rocm") or self.spec.satisfies("+cuda"):
+            kokkos_mode = "g 1"
+            kokkos_gpu_aware = (
+                "gpu/aware yes"
+                if self.spec.satisfies("+gpu-aware-mpi")
+                else "gpu/aware no"
+            )
+        else:
+            kokkos_mode = "t {n_threads_per_proc}"
+            kokkos_gpu_aware = "gpu/aware no"
+
+        self.add_experiment_variable("kokkos_mode", kokkos_mode, False)
+        self.add_experiment_variable("kokkos_gpu_aware", kokkos_gpu_aware, False)
+
+        if self.spec.satisfies("exec_mode=test"):
+            self.add_experiment_variable("n_resources", 4, False)
+            if self.spec.satisfies("+weak"):
+                self.register_scaling_config(
+                    {
+                        ScalingMode.Weak: {
+                            "n_resources": lambda var, itr, dim, scaling_factor: (
+                                var.val(dim) * scaling_factor
+                            ),
+                        },
+                    }
+                )
+        else:
+            if self.spec.satisfies("+weak"):
+                self.register_scaling_config(
+                    {
+                        ScalingMode.Weak: {
+                            "n_resources": None,
+                        },
+                    }
+                )
+                n_resources = [4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1392]
+            else:
+                n_resources = 4
+            self.add_experiment_variable("n_resources", n_resources, False)
 
         if self.spec.satisfies("+rocm"):
             if self.spec.satisfies("+other"):
@@ -109,21 +135,6 @@ class SpartaSnl(
                 self.set_environment_variable("HUGETLB_RESTRICT_EXE", "defrag:lmp")
                 self.set_environment_variable("HSA_XNACK", 1)
 
-        if self.spec.satisfies("+rocm") or self.spec.satisfies("+cuda"):
-            kokkos_mode = "g 1"
-            kokkos_gpu_aware = "yes" if self.spec.satisfies("+gpu-aware-mpi") else "no"
-        else:
-            kokkos_mode = "t {n_threads_per_proc}"
-            kokkos_gpu_aware = "no"
-
-        self.add_experiment_variable(
-            "sparta_flags",
-            f"-k on {kokkos_mode} -sf kk -pk kokkos gpu/aware {kokkos_gpu_aware}",
-            False,
-        )
-
-        self.add_experiment_variable("n_resources", 4, False)
-
         if self.spec.satisfies("+openmp"):
             self.add_experiment_variable("n_threads_per_proc", 1, True)
 
@@ -132,28 +143,30 @@ class SpartaSnl(
         else:
             self.add_experiment_variable("n_ranks", "{n_resources}", True)
 
-        if self.spec.satisfies("workload=cylinder"):
-            self.add_experiment_variable("in", "in.cylinder", False)
-
+        if self.spec.satisfies("workload=collide_halt_balance"):
+            self.add_experiment_variable(
+                "input_dir",
+                str(base_paths.benchpark_root / "experiments" / "sparta-snl" / "data"),
+                False,
+            )
             self.set_required_variables(
-                process_problem_size="{L}*{ppc}*1000",  # 1000 is a placeholder multiplier
+                process_problem_size="{nloc}*{nloc}*{nloc}",
                 total_problem_size="{process_problem_size}*{n_resources}",
             )
 
     def compute_package_section(self):
-        fft = self.spec.variants["fft"][0]
-        fft_kokkos = self.spec.variants["fft_kokkos"][0]
-        if self.spec.satisfies("+cuda"):
-            fft_kokkos = "cufft"
         apu = ""
         if self.spec.satisfies("+rocm"):
-            fft_kokkos = "hipfft"
             if self.spec.satisfies("+apu"):
                 apu = "+apu"
+
+        kokkos_tools = (
+            "+kokkos-tools" if self.spec.satisfies("+kokkos-tools") else "~kokkos-tools"
+        )
 
         self.add_package_spec(
             self.name,
             [
-                f"sparta-snl{self.determine_version()} +mpi+kokkos fft_kokkos={fft_kokkos} fft={fft} {apu} "
+                f"sparta-snl{self.determine_version()} +mpi+kokkos sparta_sizes=bigbig +xpmem +hugetlbfs {apu} {kokkos_tools}"
             ],
         )
