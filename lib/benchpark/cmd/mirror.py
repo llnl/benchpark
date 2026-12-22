@@ -310,10 +310,11 @@ ramble config --scope=site add \"config:spack:global:args:'-d'\"
         run_command(f"spack bootstrap mirror {spack_bootstrap_mirror_dest}")
 
     ramble_workspace_mirror_dest = os.path.join(dest, "ramble-workspace-mirror")
-    if not os.path.exists(ramble_workspace_mirror_dest):
-        run_command(
-            f"ramble --workspace-dir {ramble_workspace} workspace mirror -d file://{ramble_workspace_mirror_dest}"
-        )
+    # Always run ramble mirror to add/update sources for this workspace
+    # (ramble will add to existing mirror if it already exists)
+    run_command(
+        f"ramble --workspace-dir {ramble_workspace} workspace mirror -d file://{ramble_workspace_mirror_dest}"
+    )
 
 
 def setup_parser(root_parser):
