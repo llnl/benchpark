@@ -246,6 +246,11 @@ fi
     with open(workspace_list_file, "w") as f:
         json.dump(workspace_list, f, indent=2)
 
+    # Create/update central spack download mirror (shared by all workspaces)
+    spack_mirror_dest = os.path.join(dest, "spack-download-mirror")
+    spack_bin = os.path.join(spack_instance, "bin", "spack")
+    run_command(f"{spack_bin} -e {env_dir} mirror create -d {spack_mirror_dest} -a")
+
     git_redirect_script = os.path.join(
         paths.benchpark_root, "lib", "scripts", "redirect-git-urls.py"
     )
@@ -274,6 +279,12 @@ spack repo add --scope=spack $this_script_dir/spack-packages/repos/spack_repo/bu
 spack repo add --scope=spack $this_script_dir/repos/spack_repo/benchpark/
 spack config --scope=spack add "config:misc_cache:$this_script_dir/spack-misc-cache"
 spack bootstrap add --scope=spack --trust local-sources "$this_script_dir/spack-bootstrap-mirror/metadata/sources/"
+
+# Add central spack download mirror (shared by all workspaces)
+if [ -d "$this_script_dir/spack-download-mirror" ]; then
+    echo "Adding spack download mirror"
+    spack mirror add --scope=site benchpark-downloads "file://$this_script_dir/spack-download-mirror"
+fi
 
 # Process each ramble workspace to add commit requirements to packages.yaml
 if [ -f "$this_script_dir/workspace-list.json" ]; then
