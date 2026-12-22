@@ -187,10 +187,19 @@ def mirror_create(args):
             f.write("""\
 this_script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
+# Disable local spack configuration to ensure mirror isolation
+export SPACK_DISABLE_LOCAL_CONFIG=1
+
+# Activate the mirror's Python virtual environment
+venv_dir="$this_script_dir/mirror-venv"
+if [ -d "$venv_dir" ]; then
+    . "$venv_dir/bin/activate"
+else
+    echo "Warning: mirror-venv not found. Run first-time.sh to set up the mirror." >&2
+fi
+
 . $this_script_dir/spack/share/spack/setup-env.sh
 . $this_script_dir/ramble/share/ramble/setup-env.sh
-
-export SPACK_DISABLE_LOCAL_CONFIG=1
 """)
 
     spack_yaml = find_one(ramble_workspace, "spack.yaml")
@@ -250,6 +259,9 @@ export SPACK_DISABLE_LOCAL_CONFIG=1
         with open(first_time_dest, "w", encoding="utf-8") as f:
             f.write("""\
 this_script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+
+# Disable local spack configuration to ensure mirror isolation
+export SPACK_DISABLE_LOCAL_CONFIG=1
 
 venv_dir="$this_script_dir/mirror-venv"
 python3 -m venv $venv_dir && . $venv_dir/bin/activate
