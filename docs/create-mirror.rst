@@ -34,8 +34,6 @@ directory you can do:
 
 ::
 
-    python3 -m venv mirror-env && . mirror-env/bin/activate
-    pip install --no-index --find-links=pip-cache pip-cache/*
     bash first-time.sh
     . `pwd`/setup.sh
     ramble --workspace-dir `pwd`/def-raja-perf/def-ruby/workspace/ workspace setup
@@ -43,6 +41,15 @@ directory you can do:
 this will install the benchmark on the new system, and also configure Ramble to use
 mirror resources that were bundled in `test-benchmark-mirror/` (so it does not need
 internet access to build the benchmark).
+
+**What these commands do:**
+
+- ``first-time.sh`` should be run (not sourced) once after unpacking the mirror directory,
+  before any other commands. It creates a Python virtual environment with all required
+  packages and configures the spack and ramble instances to use the mirror's local caches.
+- ``setup.sh`` should be sourced (with ``.``) each time you want to run experiments,
+  including immediately after running ``first-time.sh``. It activates the virtual environment
+  and sets up your shell to use the mirror's spack and ramble instances.
 
 *************
  Limitations
