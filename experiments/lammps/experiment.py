@@ -61,10 +61,10 @@ class Lammps(
     )
 
     variant(
-        "profiling",
+        "kokkos-tools",
         default=False,
         values=(True, False),
-        description="Enable Kokkos profiling tools",
+        description="Enable Kokkos tools",
     )
 
     variant(
@@ -171,11 +171,13 @@ class Lammps(
 
         pace = "+ml-pace" if self.spec.satisfies("workload=pace") else "~ml-pace"
 
-        profiling = "+profiling" if self.spec.satisfies("+profiling") else "~profiling"
+        kokkos_tools = (
+            "+kokkos-tools" if self.spec.satisfies("+kokkos-tools") else "~kokkos-tools"
+        )
 
         self.add_package_spec(
             self.name,
             [
-                f"lammps{self.determine_version()} +kokkos +mpi ~kspace lammps_sizes=bigbig +xpmem +hugetlbfs {pace} {apu} {profiling}"
+                f"lammps{self.determine_version()} +kokkos +mpi ~kspace lammps_sizes=bigbig +xpmem +hugetlbfs {pace} {apu} {kokkos_tools}"
             ],
         )

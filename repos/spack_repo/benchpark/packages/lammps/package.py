@@ -3,19 +3,28 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+import os
+
 from spack.package import *
 from spack_repo.builtin.packages.lammps.package import Lammps as BuiltinLammps
 
 
 class Lammps(BuiltinLammps):
 
-    variant("apu", default=False, description="Enable APU support", when="@4.5: +kokkos+rocm")
-    variant("profiling", default=False, description="Enable Kokkos tools")
+    variant(
+        "apu",
+        default=False,
+        description="Enable APU support",
+        when="@20250204: +kokkos+rocm",
+    )
+    variant(
+        "kokkos-tools", default=False, description="Enable Kokkos tools", when="+kokkos"
+    )
     variant("xpmem", default=False, description="Enable xpmem")
     variant("hugetlbfs", default=False, description="Enable hugetlbfs")
 
     depends_on("kokkos@5.3:", when="@20260930: +kokkos +cuda")
-    depends_on("kokkos-tools", when="+kokkos+profiling")
+    depends_on("kokkos-tools", when="+kokkos+kokkos-tools")
     # Normally, kokkos should independently control whether to enable/disable apu support
     # However, we want to provide users an option to control that from lammps directly,
     # hence the following dependency
@@ -35,11 +44,15 @@ class Lammps(BuiltinLammps):
     def setup_run_environment(self, env):
         super().setup_run_environment(env)
 
-        if self.spec.satisfies("+profiling"):
-            env.set(
-                "KOKKOS_TOOLS_LIBS",
-                join_path(self.spec["kokkos-tools"].prefix, "lib64", "libkp_space_time_stack.so"),
+        if self.spec.satisfies("+kokkos-tools"):
+            tools_prefix = self.spec["kokkos-tools"].prefix
+            tools_library = "libkp_space_time_stack.so"
+            lib_dir = (
+                tools_prefix.lib
+                if os.path.exists(join_path(tools_prefix.lib, tools_library))
+                else tools_prefix.lib64
             )
+            env.set("KOKKOS_TOOLS_LIBS", join_path(lib_dir, tools_library))
 
         if self.compiler.extra_rpaths:
             for rpath in self.compiler.extra_rpaths:
@@ -59,7 +72,7 @@ class Lammps(BuiltinLammps):
             args.append(f"-DCMAKE_EXE_LINKER_FLAGS={combined_ldflags}")
 
         return args
- 
+
     def install(self, spec, prefix):
         super().install(spec, prefix)
         mkdirp(prefix.src)

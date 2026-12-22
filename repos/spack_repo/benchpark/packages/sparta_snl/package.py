@@ -72,7 +72,7 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
 
     variant("apu", default=False, description="Enable APU support", when="+kokkos+rocm")
     variant(
-        "profiling", default=False, description="Enable Kokkos tools", when="+kokkos"
+        "kokkos-tools", default=False, description="Enable Kokkos tools", when="+kokkos"
     )
     variant("shared", default=False, description="Build shared SPARTA libraries")
     variant("xpmem", default=False, description="Link with XPMEM")
@@ -121,7 +121,7 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("kokkos+openmp", when="+kokkos+openmp")
     depends_on("kokkos+rocm", when="+kokkos+rocm")
     depends_on("kokkos+wrapper", when="+kokkos+cuda")
-    depends_on("kokkos-tools", when="+kokkos+profiling")
+    depends_on("kokkos-tools", when="+kokkos+kokkos-tools")
     # Normally, kokkos should independently control whether to enable/disable apu support
     # However, we want to provide users an option to control that from SPARTA directly,
     # hence the following dependency
@@ -190,11 +190,15 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
     def setup_run_environment(self, env):
         super().setup_run_environment(env)
 
-        if self.spec.satisfies("+profiling"):
-            env.set(
-                "KOKKOS_TOOLS_LIBS",
-                join_path(self.spec["kokkos-tools"].prefix, "lib64", "libkp_space_time_stack.so"),
+        if self.spec.satisfies("+kokkos-tools"):
+            tools_prefix = self.spec["kokkos-tools"].prefix
+            tools_library = "libkp_space_time_stack.so"
+            lib_dir = (
+                tools_prefix.lib
+                if os.path.exists(join_path(tools_prefix.lib, tools_library))
+                else tools_prefix.lib64
             )
+            env.set("KOKKOS_TOOLS_LIBS", join_path(lib_dir, tools_library))
 
         if self.compiler.extra_rpaths:
             for rpath in self.compiler.extra_rpaths:

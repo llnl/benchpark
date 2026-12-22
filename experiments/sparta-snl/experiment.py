@@ -61,10 +61,10 @@ class SpartaSnl(
     )
 
     variant(
-        "profiling",
+        "kokkos-tools",
         default=False,
         values=(True, False),
-        description="Enable Kokkos profiling tools",
+        description="Enable Kokkos tools",
     )
 
     variant(
@@ -160,11 +160,13 @@ class SpartaSnl(
             if self.spec.satisfies("+apu"):
                 apu = "+apu"
 
-        profiling = "+profiling" if self.spec.satisfies("+profiling") else "~profiling"
+        kokkos_tools = (
+            "+kokkos-tools" if self.spec.satisfies("+kokkos-tools") else "~kokkos-tools"
+        )
 
         self.add_package_spec(
             self.name,
             [
-                f"sparta-snl{self.determine_version()} +mpi+kokkos sparta_sizes=bigbig +xpmem +hugetlbfs {apu} {profiling}"
+                f"sparta-snl{self.determine_version()} +mpi+kokkos sparta_sizes=bigbig +xpmem +hugetlbfs {apu} {kokkos_tools}"
             ],
         )
