@@ -118,6 +118,7 @@ class SpartaSnl(CMakePackage, CudaPackage, ROCmPackage):
     depends_on("kokkos+shared", when="+kokkos")
     depends_on("kokkos@4.6.2:", when="+kokkos")
     depends_on("kokkos@5.0.2:", when="@20260827: +kokkos")
+    depends_on("kokkos@5.3.0:", when="@master +kokkos")
     depends_on("kokkos+openmp", when="+kokkos+openmp")
     depends_on("kokkos+rocm", when="+kokkos+rocm")
     depends_on("kokkos+wrapper", when="+kokkos+cuda")
