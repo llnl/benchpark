@@ -44,12 +44,13 @@ internet access to build the benchmark).
 
 **What these commands do:**
 
-- ``first-time.sh`` should be run (not sourced) once after unpacking the mirror directory,
-  before any other commands. It creates a Python virtual environment with all required
-  packages and configures the spack and ramble instances to use the mirror's local caches.
+- ``first-time.sh`` should be run (not sourced) once after unpacking the mirror
+  directory, before any other commands. It creates a Python virtual environment with all
+  required packages and configures the spack and ramble instances to use the mirror's
+  local caches.
 - ``setup.sh`` should be sourced (with ``.``) each time you want to run experiments,
-  including immediately after running ``first-time.sh``. It activates the virtual environment
-  and sets up your shell to use the mirror's spack and ramble instances.
+  including immediately after running ``first-time.sh``. It activates the virtual
+  environment and sets up your shell to use the mirror's spack and ramble instances.
 
 *************
  Limitations
