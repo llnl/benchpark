@@ -187,10 +187,19 @@ def mirror_create(args):
             f.write("""\
 this_script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
+# Disable local spack configuration to ensure mirror isolation
+export SPACK_DISABLE_LOCAL_CONFIG=1
+
+# Activate the mirror's Python virtual environment
+venv_dir="$this_script_dir/mirror-venv"
+if [ -d "$venv_dir" ]; then
+    . "$venv_dir/bin/activate"
+else
+    echo "Warning: mirror-venv not found. Run first-time.sh to set up the mirror." >&2
+fi
+
 . $this_script_dir/spack/share/spack/setup-env.sh
 . $this_script_dir/ramble/share/ramble/setup-env.sh
-
-export SPACK_DISABLE_LOCAL_CONFIG=1
 """)
 
     spack_yaml = find_one(ramble_workspace, "spack.yaml")
@@ -251,6 +260,9 @@ export SPACK_DISABLE_LOCAL_CONFIG=1
             f.write("""\
 this_script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
+# Disable local spack configuration to ensure mirror isolation
+export SPACK_DISABLE_LOCAL_CONFIG=1
+
 venv_dir="$this_script_dir/mirror-venv"
 python3 -m venv $venv_dir && . $venv_dir/bin/activate
 pip install --no-index --find-links="$this_script_dir/pip-cache" "$this_script_dir/pip-cache"/*
@@ -262,6 +274,14 @@ spack repo add --scope=spack $this_script_dir/spack-packages/repos/spack_repo/bu
 spack repo add --scope=spack $this_script_dir/repos/spack_repo/benchpark/
 spack config --scope=spack add "config:misc_cache:$this_script_dir/spack-misc-cache"
 spack bootstrap add --scope=spack --trust local-sources "$this_script_dir/spack-bootstrap-mirror/metadata/sources/"
+
+# Add ramble input mirror and spack software mirror from ramble-workspace-mirror
+if [ -d "$this_script_dir/ramble-workspace-mirror" ]; then
+    echo "Adding ramble input mirror"
+    ramble mirror add --scope=site benchpark-inputs "file://$this_script_dir/ramble-workspace-mirror/inputs"
+    echo "Adding spack software mirror"
+    spack mirror add --scope=spack benchpark-software "file://$this_script_dir/ramble-workspace-mirror/software"
+fi
 
 # Process each ramble workspace to add commit requirements to packages.yaml
 if [ -f "$this_script_dir/workspace-list.json" ]; then
@@ -298,10 +318,11 @@ ramble config --scope=site add \"config:spack:global:args:'-d'\"
         run_command(f"spack bootstrap mirror {spack_bootstrap_mirror_dest}")
 
     ramble_workspace_mirror_dest = os.path.join(dest, "ramble-workspace-mirror")
-    if not os.path.exists(ramble_workspace_mirror_dest):
-        run_command(
-            f"ramble --workspace-dir {ramble_workspace} workspace mirror -d file://{ramble_workspace_mirror_dest}"
-        )
+    # Always run ramble mirror to add/update sources for this workspace
+    # (ramble will add to existing mirror if it already exists)
+    run_command(
+        f"ramble --workspace-dir {ramble_workspace} workspace mirror -d file://{ramble_workspace_mirror_dest}"
+    )
 
 
 def setup_parser(root_parser):

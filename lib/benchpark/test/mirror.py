@@ -182,11 +182,12 @@ def test_mirror_create_reuses_existing_mirror(
     mirror.command(_args(ramble_workspace, dest))
 
     # Existing pieces are left alone; nothing is downloaded or cloned again
+    # ramble may be run again to update the ramble-workspace-mirror (e.g. if
+    # adding two ramble workspaces to the same benchpark mirror)
     assert (dest / "setup.sh").read_text() == "edited\n"
     second_pass = recorded_commands[first_pass:]
     assert not any(
-        "pip download" in c
-        or c.startswith(("git ls-files", "spack bootstrap", "ramble "))
+        "pip download" in c or c.startswith(("git ls-files", "spack bootstrap"))
         for c in second_pass
     )
 
