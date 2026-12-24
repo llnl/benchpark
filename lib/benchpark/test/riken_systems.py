@@ -21,10 +21,8 @@ from benchpark.spec import SystemSpec
     ]
     + [f"riken-fugaku compiler={compiler}" for compiler in ("clang", "gcc", "fj")]
     + [
-        "riken-cloud cluster=fx700 compiler=fj",
-        "riken-cloud cluster=genoa compiler=gcc",
-        "riken-cloud cluster=gh200 compiler=nvhpc",
-        "riken-cloud cluster=dgx compiler=nvhpc",
+        "riken-fx700 compiler=fj",
+        "riken-genoa compiler=gcc",
         "riken-gh200 compiler=cuda cuda=12.9 +cuda12",
         "riken-gh200 compiler=gcc gcc=15.2.0",
     ],
